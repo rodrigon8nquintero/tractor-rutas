@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Tractor · rutas</title>
+<style>
+:root {
+  --fondo: #f3f5f8; --panel: #ffffff; --texto: #17202b; --suave: #5b6675; --linea: #d5dbe3;
+  --azul: #1f5fbf; --azul-claro: #e3ecfa; --verde: #1d7a46; --verde-claro: #e2f4e9;
+  --rojo: #c62828; --rojo-osc: #9b1c1c; --naranja: #c56a00; --naranja-claro: #fff1dd;
+  --barra: 72px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto);
+  font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 12px); }
+button, select, input { font: inherit; color: inherit; }
+button { border: 1px solid var(--linea); background: var(--panel); border-radius: 10px;
+  padding: 9px 12px; min-height: 42px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.prim { background: var(--azul); color: #fff; border-color: var(--azul); }
+button.peq { min-height: 34px; padding: 5px 9px; font-size: 14px; }
+header { position: sticky; top: 0; z-index: 5; background: #1f3a5f; color: #fff;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
+header h1 { font-size: 16px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header button { min-height: 36px; padding: 6px 10px; background: #fff; color: #1f3a5f; border: 0; }
+.chip { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: #ffffff22; white-space: nowrap; }
+.chip.ok { background: #2e9b5c; } .chip.mal { background: #b33; } .chip.medio { background: #c58a00; }
+label.sim { font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+#lienzoCaja { position: relative; height: 52vh; min-height: 280px; background: #fff; border-bottom: 1px solid var(--linea); }
+#lienzo { width: 100%; height: 100%; display: block; touch-action: none; }
+#escala, #info { pointer-events: none; }
+#escala { position: absolute; left: 8px; bottom: 6px; font-size: 12px; color: var(--suave); background: #ffffffcc; padding: 1px 5px; border-radius: 4px; }
+#info { position: absolute; right: 8px; top: 6px; font-size: 13px; background: #ffffffdd; padding: 3px 7px; border-radius: 6px; text-align: right; }
+#banner { display: none; margin: 8px 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--verde-claro);
+  color: var(--verde); border: 1px solid #9fd3b3; font-weight: 600; }
+#banner.ver { display: block; }
+.herr { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; }
+.herr select { border: 1px solid var(--linea); border-radius: 10px; padding: 6px; min-height: 34px; background: #fff; }
+.avisos { margin: 0 12px; }
+.avisos div { font-size: 13px; padding: 6px 9px; border-radius: 8px; margin-top: 6px; }
+.avisos .err { background: #fdeaea; color: var(--rojo-osc); }
+.avisos .adv { background: var(--naranja-claro); color: #7a4300; }
+section { background: var(--panel); margin: 10px 12px 0; border: 1px solid var(--linea); border-radius: 12px; }
+section > h2 { margin: 0; font-size: 15px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+section > h2 .mas { margin-left: auto; color: var(--suave); font-weight: 400; font-size: 13px; }
+section .cuerpo { padding: 0 12px 12px; }
+section.cerrada .cuerpo { display: none; }
+#progreso { height: 6px; background: var(--azul-claro); border-radius: 3px; overflow: hidden; margin: 6px 0; display: none; }
+#progreso.ver { display: block; }
+#progreso div { height: 100%; width: 0; background: var(--azul); transition: width .2s; }
+.vivo { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 14px; }
+.vivo b { color: var(--suave); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 5px 4px; border-bottom: 1px solid #eef1f5; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+#lista .fila { display: grid; grid-template-columns: 28px 1fr 1fr 52px 44px 34px; gap: 4px; align-items: center; padding: 4px 0; border-bottom: 1px solid #eef1f5; }
+#lista .fila.sel { background: var(--azul-claro); border-radius: 6px; }
+#lista .enc { font-size: 12px; color: var(--suave); }
+#lista input { width: 100%; min-width: 0; padding: 6px 4px; border: 1px solid var(--linea); border-radius: 7px; text-align: right; background: #fff; }
+#lista .n { font-weight: 600; text-align: center; color: var(--azul); }
+#lista button { min-height: 34px; padding: 2px 0; font-size: 13px; }
+#lista button.diez.on { background: var(--naranja); color: #fff; border-color: var(--naranja); }
+#bitacora { max-height: 260px; overflow: auto; font: 12px/1.35 ui-monospace, Consolas, monospace; background: #f8f9fb; border-radius: 8px; padding: 6px; }
+#bitacora div { padding: 1px 0; border-bottom: 1px dotted #e3e7ee; word-break: break-word; }
+#bitacora .tractor { color: #0d4f8b; } #bitacora .error { color: var(--rojo); }
+#bitacora .reintento { color: #8a5a00; } #bitacora .stop { color: var(--rojo); font-weight: 700; }
+#bitacora .otra { color: #777; } #bitacora .ok { color: var(--verde); font-weight: 600; }
+.fila2 { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.fila2 input[type=text], .fila2 select { flex: 1; min-width: 120px; padding: 8px; border: 1px solid var(--linea); border-radius: 9px; background: #fff; }
+.nota { font-size: 12px; color: var(--suave); margin: 6px 0 0; }
+#simPanel { display: none; } #simPanel.ver { display: block; }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #ffffffee;
+  border-top: 1px solid var(--linea); display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.barra button { min-height: 54px; font-weight: 600; font-size: 15px; }
+#bParar { background: var(--rojo); border-color: var(--rojo-osc); color: #fff; font-size: 20px; letter-spacing: .04em; }
+#bParar:active { background: var(--rojo-osc); }
+#bIniciar.listo { background: var(--verde); color: #fff; border-color: var(--verde); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tractor · rutas</h1>
+  <span id="chip" class="chip mal">sin conexión</span>
+  <label class="sim"><input type="checkbox" id="cSim"> Simulador</label>
+  <button id="bConectar">Conectar</button>
+</header>
+
+<div id="lienzoCaja">
+  <canvas id="lienzo"></canvas>
+  <div id="info"></div>
+  <div id="escala"></div>
+</div>
+<div id="banner">El tractor ya corre solo; puedes desconectar.</div>
+
+<div class="herr">
+  <button class="peq" id="bDeshacer">Deshacer</button>
+  <button class="peq" id="bBorrar" disabled>Borrar punto</button>
+  <button class="peq" id="bInsertar" disabled>Insertar antes</button>
+  <button class="peq" id="bCentrar">Centrar</button>
+  <select id="sAjuste" aria-label="Ajuste a la cuadrícula">
+    <option value="0">Sin ajuste</option><option value="50">Ajuste 5 cm</option>
+    <option value="100" selected>Ajuste 10 cm</option><option value="250">Ajuste 25 cm</option><option value="500">Ajuste 50 cm</option>
+  </select>
+</div>
+<div class="avisos" id="avisos"></div>
+
+<section id="secEstado">
+  <h2>Tractor <span class="mas" id="estadoCorto">—</span></h2>
+  <div class="cuerpo">
+    <div id="progreso"><div></div></div>
+    <div class="vivo" id="vivo"></div>
+    <div id="llegadas"></div>
+  </div>
+</section>
+
+<section id="secPuntos">
+  <h2>Puntos <span class="mas" id="puntosCorto"></span></h2>
+  <div class="cuerpo">
+    <p class="nota">Toca el lienzo para agregar un punto al final; arrastra un punto para moverlo; tócalo para seleccionarlo. x = hacia adelante del tractor (arriba), y = hacia su izquierda. Metros.</p>
+    <div id="lista"></div>
+  </div>
+</section>
+
+<section id="secRutas" class="cerrada">
+  <h2>Rutas guardadas <span class="mas">abrir</span></h2>
+  <div class="cuerpo">
+    <div class="fila2"><input type="text" id="tNombre" placeholder="Nombre de la ruta" maxlength="40"><button id="bGuardar">Guardar</button></div>
+    <div class="fila2"><select id="sRutas"></select><button id="bCargar">Cargar</button><button id="bBorrarRuta">Borrar</button></div>
+    <div class="fila2">
+      <button id="bExportar">Exportar JSON</button>
+      <button id="bImportar">Importar JSON</button>
+      <input type="file" id="fImportar" accept=".json,application/json" hidden>
+    </div>
+    <div class="fila2"><button id="bNueva">Ruta nueva (vacía)</button><button id="bEjemplo">Ruta de prueba (34 puntos)</button></div>
+    <p class="nota" id="notaGuardado"></p>
+  </div>
+</section>
+
+<section id="simPanel">
+  <h2>Simulador</h2>
+  <div class="cuerpo">
+    <div class="fila2">
+      <label><input type="checkbox" id="cFallas" checked> Fallas (pierde líneas, fragmenta, corta)</label>
+    </div>
+    <div class="fila2">
+      <select id="sEscala" aria-label="Velocidad del simulador">
+        <option value="1">Tiempo real</option><option value="5">x5</option><option value="20" selected>x20</option><option value="60">x60</option>
+      </select>
+      <button id="bCortar">Cortar enlace ahora</button>
+    </div>
+    <p class="nota">La velocidad (300 mm/s) y el giro (90 °/s) son del simulador, no del tractor real. Con fallas: pierde ~7 % de las líneas en cada sentido, fragmenta las notificaciones y corta el enlace a media subida, justo después de «GO» y cada ~20 s de recorrido.</p>
+    <div class="vivo" id="simStats"></div>
+  </div>
+</section>
+
+<section id="secBitacora">
+  <h2>Bitácora <span class="mas"><button class="peq" id="bLimpiarLog">Limpiar</button></span></h2>
+  <div class="cuerpo"><div id="bitacora"></div></div>
+</section>
+
+<div class="barra">
+  <button id="bEnviar" class="prim">Enviar ruta</button>
+  <button id="bIniciar" disabled>Iniciar</button>
+  <button id="bParar">PARAR</button>
+</div>
+
+<!-- ======================================================================
+     NÚCLEO: protocolo WP (contrato en ../PLAN-RECORRIDO.md), enlace,
+     transporte BLE y simulador. Sin DOM. La prueba de Node
+     (prueba-protocolo.test.js) extrae este bloque por su id y lo corre tal
+     cual: no cambiar el id ni meter DOM aquí.
+     ====================================================================== -->
+<script id="nucleo">
+const Nucleo = (() => {
+  'use strict';
+  const MAX_LINEA = 30, TROZO = 20, MAX_PUNTOS = 60, LIM_MM = 30000, MAX_PARADA = 30;
+  const FASES = ['avanzando', 'girando', 'parada en el punto', 'esquivando', 'desatorando', 'esperando a que se quite un obstáculo'];
+  const ESTADOS = ['libre', 'corriendo', 'terminada', 'cancelada'];
+  const CAIDA = 'CAIDA';
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* ---------- Armado de líneas ---------- */
+  // suma = (Σ i·(x_i + y_i + s_i)) & 0xFFFF, acumulada en entero de 32 bits con signo.
+  function suma(puntos) {
+    let s = 0;
+    for (let k = 0; k < puntos.length; k++) {
+      const p = puntos[k];
+      s = (s + Math.imul(k + 1, (p.x + p.y + p.s) | 0)) | 0;
+    }
+    return (s | 0) & 0xFFFF;
+  }
+  function revisarLinea(l) {
+    if (l.length > MAX_LINEA) throw new Error(`línea de ${l.length} caracteres (máx ${MAX_LINEA}): ${l}`);
+    if (!/^[\x20-\x7E]*$/.test(l)) throw new Error('línea con caracteres no ASCII');
+    return l;
+  }
+  const lineaWP = (i, p) => revisarLinea(`WP ${i} ${p.x} ${p.y} ${p.s}`);
+  const lineaGO = (puntos) => revisarLinea(`WP GO ${puntos.length} ${suma(puntos)}`);
+  // Parte un texto en trozos de ≤ 20 bytes (todo es ASCII: 1 carácter = 1 byte).
+  function partir(texto, tam = TROZO) {
+    const out = [];
+    for (let k = 0; k < texto.length; k += tam) out.push(texto.slice(k, k + tam));
+    return out;
+  }
+
+  /* ---------- Rearmado de notificaciones por '\n' ---------- */
+  class Rearmador {
+    constructor(max = 200) { this.buf = ''; this.max = max; }
+    reset() { this.buf = ''; }
+    meter(txt) {
+      this.buf += txt;
+      const out = [];
+      let k;
+      while ((k = this.buf.indexOf('\n')) >= 0) {
+        const l = this.buf.slice(0, k).replace(/[^\x20-\x7E]/g, '').trim();
+        this.buf = this.buf.slice(k + 1);
+        if (l) out.push(l);
+      }
+      if (this.buf.length > this.max) this.buf = ''; // basura sin fin de línea
+      return out;
+    }
+  }
+
+  /* ---------- Lectura de lo que manda el tractor ---------- */
+  const ent = (s) => (/^-?\d+$/.test(s.trim()) ? parseInt(s, 10) : NaN);
+  function nums(arr) { const v = arr.map(ent); return v.some(Number.isNaN) ? null : v; }
+  function leer(linea) {
+    const l = linea.trim();
+    const L = l.toUpperCase();
+    let m;
+    if (L.startsWith('WP:')) {
+      const t = l.slice(3).trim(), T = t.toUpperCase();
+      if ((m = /^EN MARCHA\s*,\s*(\d+)$/.exec(T))) return { tipo: 'MARCHA', n: +m[1], texto: t };
+      if ((m = /^NO COINCIDE\s*,\s*(\d+)\s*,\s*(\d+)$/.exec(T))) return { tipo: 'NOCOINCIDE', n: +m[1], suma: +m[2], texto: t };
+      return { tipo: 'AVISO', texto: t };
+    }
+    const c = L.split(',');
+    if (c[0] === 'WP') {
+      if (c.length === 2 && c[1].trim() === '0') return { tipo: 'WP0' };
+      if (c.length === 5) { const v = nums(c.slice(1)); if (v) return { tipo: 'WPECO', i: v[0], x: v[1], y: v[2], s: v[3] }; }
+    } else if (c[0] === 'W' && c.length === 8) {
+      const v = nums(c.slice(1));
+      if (v && v[0] >= 0 && v[0] <= 3 && v[6] >= 0 && v[6] <= 5)
+        return { tipo: 'W', estado: v[0], i: v[1], n: v[2], x: v[3], y: v[4], rumbo: v[5] / 10, fase: v[6] };
+    } else if (c[0] === 'WR' && c.length === 5) {
+      const v = nums(c.slice(1));
+      if (v) return { tipo: 'WR', i: v[0], x: v[1], y: v[2], err: v[3] };
+    }
+    return { tipo: 'OTRA', texto: l };
+  }
+
+  /* ---------- Revisión de la ruta ---------- */
+  function validar(puntos) {
+    const errores = [], avisos = [];
+    if (!puntos.length) errores.push('La ruta no tiene puntos.');
+    if (puntos.length > MAX_PUNTOS) errores.push(`La ruta tiene ${puntos.length} puntos; el máximo es ${MAX_PUNTOS}.`);
+    puntos.forEach((p, k) => {
+      if (!Number.isInteger(p.x) || !Number.isInteger(p.y)) errores.push(`Punto ${k + 1}: coordenadas no enteras en mm.`);
+      if (Math.abs(p.x) > LIM_MM || Math.abs(p.y) > LIM_MM) errores.push(`Punto ${k + 1}: sale de ±${LIM_MM / 1000} m.`);
+      if (!Number.isInteger(p.s) || p.s < 0 || p.s > MAX_PARADA) errores.push(`Punto ${k + 1}: parada fuera de 0–${MAX_PARADA} s.`);
+      const a = k ? puntos[k - 1] : { x: 0, y: 0 };
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 1) avisos.push(`Punto ${k + 1} está encima del anterior.`);
+    });
+    return { errores, avisos };
+  }
+  function distancia(puntos) {
+    let d = 0, a = { x: 0, y: 0 };
+    for (const p of puntos) { d += Math.hypot(p.x - a.x, p.y - a.y); a = p; }
+    return d + Math.hypot(a.x, a.y);
+  }
+
+  /* ---------- Enlace: subida, arranque y consulta ----------
+     Transporte: { conectado, quiere, conectar(), desconectar(), escribir(texto) -> Promise,
+                   onDatos(texto), onConexion(ok) }  (los dos últimos los pone el Enlace). */
+  class Enlace {
+    constructor(tr, op = {}) {
+      this.tr = tr;
+      this.op = Object.assign({ timeoutMs: 1500, reintentos: 5, quietoMs: 800, maxResMs: 6000, resubidas: 2, esperaOcupadoMs: 15000, sinWms: 2500 }, op);
+      this.rear = new Rearmador();
+      this.oy = {};
+      this.esp = null;            // respuesta que se está esperando
+      this.esperasCx = [];        // promesas esperando reconexión
+      this.gen = 0;               // sube con PARAR / desconectar: cancela lo que esté en curso
+      this.ocupado = false;
+      this.enMarcha = false;
+      this.rutaSubida = null;
+      this.ultimoW = null;
+      this.ultimaWR = 0;
+      this.limpiar = false;
+      this.stopPendiente = false;
+      this.stats = { go: 0, reintentos: 0, caidas: 0, enviadas: 0 };
+      this.ultimoWt = 0;
+      this.wrVistos = new Set();  // los WR que ya llegaron, para volver a pedir los que falten
+      tr.onDatos = (t) => this._datos(t);
+      tr.onConexion = (ok) => this._conexion(ok);
+      // Vigía: la W de «terminada» se manda una sola vez y se puede perder. Si corre y no llega W, pregunta.
+      this.vigia = setInterval(() => {
+        if (this.tr.conectado && this.enMarcha && !this.ocupado && Date.now() - this.ultimoWt > this.op.sinWms) {
+          this.ultimoWt = Date.now();
+          this.consultar().catch((err) => this._error('Al preguntar el estado', err));
+        }
+      }, 250);
+    }
+    cerrar() { clearInterval(this.vigia); this.desconectar(); }
+    on(ev, fn) { (this.oy[ev] = this.oy[ev] || []).push(fn); return this; }
+    emit(ev, ...a) { for (const f of this.oy[ev] || []) { try { f(...a); } catch (e) { console.error(e); } } }
+    log(t, tipo = 'app') { this.emit('log', t, tipo); }
+
+    _datos(t) {
+      for (const l of this.rear.meter(t)) {
+        const m = leer(l);
+        this.emit('linea', l, m);
+        if (m.tipo === 'W') {
+          const antes = this.ultimoW;
+          this.ultimoW = m;
+          this.ultimoWt = Date.now();
+          this.emit('W', m, antes);
+          if (m.estado === 1) this.enMarcha = true;
+          else if (this.enMarcha) {
+            this.enMarcha = false;
+            this.emit('fin', m);
+            // trae los WR que se hayan perdido en el camino (si hay otra consulta en curso, al acabar esa)
+            this.resPendiente = true;
+            setTimeout(() => this._consultarPendiente(), 0);
+          }
+        } else if (m.tipo === 'WR') { this.ultimaWR = Date.now(); this.wrVistos.add(m.i); this.emit('WR', m); }
+        else if (m.tipo === 'AVISO' || m.tipo === 'MARCHA' || m.tipo === 'NOCOINCIDE') this.log(m.texto, 'tractor');
+        else if (m.tipo === 'OTRA' && !/^(T|R|RP),/i.test(l)) this.log(l, 'otra');
+        if (this.esp && this.esp.pred(m)) { const e = this.esp; this.esp = null; clearTimeout(e.timer); e.res(m); }
+      }
+    }
+    _conexion(ok) {
+      this.rear.reset(); // un pedazo de línea de antes del corte no se pega a la siguiente
+      if (ok) {
+        this.limpiar = true;
+        this.emit('conexion', true);
+        const e = this.esperasCx; this.esperasCx = []; e.forEach((x) => x.res());
+        if (this.stopPendiente) this._mandarStop();
+        if (!this.ocupado) this.consultar().catch((err) => this._error('Al reconectar', err));
+      } else {
+        this.stats.caidas++;
+        this.emit('conexion', false);
+        if (this.esp) { const e = this.esp; this.esp = null; clearTimeout(e.timer); e.res(CAIDA); }
+      }
+    }
+    _error(donde, err) { if (err.message !== 'cancelado') this.log(`${donde}: ${err.message}`, 'error'); }
+    _esperarConexion(g) {
+      if (g !== this.gen) return Promise.reject(new Error('cancelado'));
+      if (this.tr.conectado) return Promise.resolve();
+      return new Promise((res, rej) => this.esperasCx.push({ res, rej }));
+    }
+    _chequear(g) { if (g !== this.gen) throw new Error('cancelado'); }
+    async _escribir(linea) {
+      if (this.limpiar) { // descarta un pedazo que el corte dejó en el tractor
+        this.limpiar = false;
+        await this.tr.escribir('\n');
+        await dormir(150); // si había pedazo, el tractor lo tiene pendiente: la siguiente línea se perdería
+      }
+      this.stats.enviadas++;
+      this.emit('enviada', linea);
+      await this.tr.escribir(linea + '\n');
+    }
+    // Manda una vez y espera la respuesta que cumpla pred. Devuelve el mensaje, null (no llegó) o CAIDA.
+    async _unaVez(linea, pred, g) {
+      await this._esperarConexion(g);
+      this._chequear(g);
+      const p = new Promise((res) => {
+        const e = { pred, res, timer: null };
+        e.timer = setTimeout(() => { if (this.esp === e) this.esp = null; res(null); }, this.op.timeoutMs);
+        this.esp = e;
+      });
+      try { await this._escribir(linea); }
+      catch (err) { if (this.esp) { const e = this.esp; this.esp = null; clearTimeout(e.timer); e.res(CAIDA); } }
+      const r = await p;
+      this._chequear(g);
+      return r;
+    }
+    // Una línea con reintentos. Un corte no cuenta como intento: se espera la reconexión y se reenvía.
+    async pedir(linea, pred, valida, g) {
+      let intentos = 0;
+      for (;;) {
+        const r = await this._unaVez(linea, pred, g);
+        if (r === CAIDA && !this.tr.conectado) { this.log(`Se cayó el enlace; reenvío «${linea}» al reconectar`, 'reintento'); continue; }
+        if (r && r !== CAIDA && (!valida || valida(r))) return r;
+        intentos++;
+        this.stats.reintentos++;
+        const por = r === null ? 'sin respuesta' : r === CAIDA ? 'error al escribir' : 'el eco no coincide';
+        if (intentos > this.op.reintentos) throw new Error(`«${linea}»: ${por} después de ${intentos} intentos`);
+        this.log(`«${linea}»: ${por}; reenvío (${intentos}/${this.op.reintentos})`, 'reintento');
+        if (r === CAIDA) await dormir(200);
+      }
+    }
+    async _tomar(g) {
+      const t0 = Date.now();
+      while (this.ocupado) {
+        if (Date.now() - t0 > this.op.esperaOcupadoMs) throw new Error('hay otra operación en curso');
+        await dormir(100);
+        this._chequear(g);
+      }
+      this.ocupado = true;
+    }
+    async conectar(...a) { await this.tr.conectar(...a); }
+    desconectar() { this._cancelar(); this.tr.desconectar(); }
+    _cancelar() {
+      this.gen++;
+      const e = this.esperasCx; this.esperasCx = []; e.forEach((x) => x.rej(new Error('cancelado')));
+      if (this.esp) { const x = this.esp; this.esp = null; clearTimeout(x.timer); x.res(null); }
+    }
+
+    async subir(puntos) {
+      const g = this.gen;
+      this.stopPendiente = false;
+      await this._tomar(g);
+      try { return await this._subir(puntos, g); } finally { this.ocupado = false; }
+    }
+    async _subir(puntos, g) {
+      const v = validar(puntos);
+      if (v.errores.length) throw new Error(v.errores[0]);
+      const ps = puntos.map((p) => ({ x: p.x, y: p.y, s: p.s }));
+      this.rutaSubida = null;
+      this.wrVistos.clear();
+      this.emit('progreso', 0, ps.length);
+      const w = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
+      if (w.estado === 1) throw new Error('el tractor está corriendo una ruta; párala antes de subir otra');
+      await this.pedir('WP BORRAR', (m) => m.tipo === 'WP0', null, g);
+      for (let k = 0; k < ps.length; k++) {
+        const i = k + 1, p = ps[k];
+        await this.pedir(lineaWP(i, p), (m) => m.tipo === 'WPECO' && m.i === i,
+          (m) => m.x === p.x && m.y === p.y && m.s === p.s, g);
+        this.emit('progreso', i, ps.length);
+      }
+      this.rutaSubida = { puntos: ps, n: ps.length, suma: suma(ps) };
+      this.log(`Ruta subida: ${ps.length} puntos, suma ${this.rutaSubida.suma}`, 'ok');
+      this.emit('subida', this.rutaSubida);
+      return this.rutaSubida;
+    }
+
+    // GO solo se repite después de preguntar el estado con «WP ?».
+    async iniciar() {
+      const ru = this.rutaSubida;
+      if (!ru) throw new Error('primero envía la ruta');
+      const g = this.gen;
+      this.stopPendiente = false;
+      await this._tomar(g);
+      let resubidas = 0, intentos = 0;
+      try {
+        // Siempre se pregunta antes del primer GO (p. ej. al repetir una ruta ya corrida).
+        const w0 = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
+        if (w0.estado === 1) throw new Error('el tractor ya va corriendo una ruta');
+        for (;;) {
+          this.stats.go++;
+          const r = await this._unaVez(lineaGO(ru.puntos),
+            (m) => m.tipo === 'MARCHA' || m.tipo === 'NOCOINCIDE' || (m.tipo === 'W' && m.estado === 1), g);
+          if (r && r !== CAIDA && (r.tipo === 'MARCHA' || r.tipo === 'W')) return this._arranco(r.tipo === 'MARCHA' ? 'confirmado' : 'por estado');
+          if (r && r !== CAIDA && r.tipo === 'NOCOINCIDE') {
+            if (++resubidas > this.op.resubidas) throw new Error('la ruta del tractor no coincide ni después de volver a subirla');
+            this.log(`El tractor tiene otra ruta (${r.n} puntos, suma ${r.suma}); la vuelvo a subir`, 'reintento');
+            await this._subir(ru.puntos, g);
+            continue;
+          }
+          this.log('No llegó la confirmación del arranque; pregunto el estado antes de repetir', 'reintento');
+          const w = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
+          if (w.estado === 1) return this._arranco('por estado');
+          if (w.estado >= 2) throw new Error(`el tractor reporta la ruta ${ESTADOS[w.estado]}; no la vuelvo a arrancar`);
+          if (++intentos > this.op.reintentos) throw new Error('el tractor no arrancó');
+          // estado 0 (libre): no arrancó, se puede mandar GO otra vez
+        }
+      } finally { this.ocupado = false; }
+    }
+    _arranco(como) {
+      this.enMarcha = true;
+      this.wrVistos.clear();
+      this.log(`Arrancó (${como}). El tractor ya corre solo; puedes desconectar.`, 'ok');
+      this.emit('arranque');
+      return true;
+    }
+
+    // Al conectar o reconectar: estado y, si ya corrió algo, los resultados.
+    async consultar() {
+      const g = this.gen;
+      if (this.ocupado) return;
+      this.ocupado = true;
+      this.resPendiente = false;
+      try {
+        const w = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
+        this.log(`Estado del tractor: ${ESTADOS[w.estado]}` + (w.estado ? ` (punto ${w.i} de ${w.n})` : ''));
+        if (w.estado !== 0) await this._res(g, w);
+      } finally {
+        this.ocupado = false;
+        if (this.resPendiente) setTimeout(() => this._consultarPendiente(), 0);
+      }
+    }
+    _consultarPendiente() {
+      if (!this.resPendiente || this.ocupado || !this.tr.conectado) return; // sin enlace: la reconexión consulta sola
+      this.consultar().catch((err) => this._error('Al pedir resultados', err));
+    }
+    // Pide «WP RES» y lo repite mientras falten WR (cada línea se puede perder). Hasta 4 veces.
+    async _res(g, w) {
+      const hasta = w.estado === 2 ? w.n + 1 : w.i - 1; // terminada: todos y el origen; si no, los ya pasados
+      const faltan = () => { const f = []; for (let i = 1; i <= hasta; i++) if (!this.wrVistos.has(i)) f.push(i); return f; };
+      for (let vuelta = 0; vuelta < 4; vuelta++) {
+        if (vuelta && !faltan().length) return;
+        await this._esperarConexion(g);
+        await this._escribir('WP RES');
+        const t0 = Date.now();
+        this.ultimaWR = t0;
+        while (Date.now() - this.ultimaWR < this.op.quietoMs && Date.now() - t0 < this.op.maxResMs) {
+          await dormir(50);
+          this._chequear(g);
+        }
+      }
+      const f = faltan();
+      if (f.length) this.log(`Faltan resultados de llegada: ${f.join(', ')}`, 'error');
+    }
+
+    async parar() {
+      this._cancelar();
+      this.log('PARAR', 'stop');
+      return this._mandarStop();
+    }
+    async _mandarStop() {
+      if (!this.tr.conectado) { this.stopPendiente = true; this.log('Sin enlace: mando STOP en cuanto reconecte', 'error'); return false; }
+      this.stopPendiente = false;
+      try {
+        await this.tr.escribir('\nSTOP\n');
+        await dormir(350); // por si el tractor tenía una línea pendiente y tiró esta
+        if (this.tr.conectado) await this.tr.escribir('STOP\n');
+        return true;
+      } catch (e) { this.stopPendiente = true; return false; }
+    }
+  }
+
+  /* ---------- Transporte Web Bluetooth (HC-06 BLE: FFE0 / FFE1) ---------- */
+  class TransporteBLE {
+    constructor(log = () => {}) {
+      this.conectado = false; this.onDatos = () => {}; this.onConexion = () => {};
+      this.cola = Promise.resolve(); this.quiere = false; this.log = log;
+      this.dec = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
+      this.enc = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+      this._alDato = (e) => { const v = e.target.value; this.onDatos(this.dec.decode(new Uint8Array(v.buffer, v.byteOffset, v.byteLength))); };
+      this._alCaer = () => this._caida();
+    }
+    static disponible() { return typeof navigator !== 'undefined' && !!navigator.bluetooth; }
+    async conectar(todos = false) {
+      if (!TransporteBLE.disponible()) throw new Error('este navegador no tiene Web Bluetooth (usa Chrome en Android, o Bluefy en iPhone)');
+      const op = todos ? { acceptAllDevices: true, optionalServices: [0xFFE0] }
+        : { filters: [{ services: [0xFFE0] }, { name: 'HC-06' }], optionalServices: [0xFFE0] };
+      const d = await navigator.bluetooth.requestDevice(op);
+      if (this.disp && this.disp !== d) this.disp.removeEventListener('gattserverdisconnected', this._alCaer);
+      this.disp = d;
+      d.addEventListener('gattserverdisconnected', this._alCaer);
+      this.quiere = true;
+      this.log(`Dispositivo: ${d.name || d.id}`);
+      await this._abrir();
+    }
+    async _abrir() {
+      const srv = await this.disp.gatt.connect();
+      const s = await srv.getPrimaryService(0xFFE0);
+      const c = await s.getCharacteristic(0xFFE1);
+      c.removeEventListener('characteristicvaluechanged', this._alDato);
+      c.addEventListener('characteristicvaluechanged', this._alDato);
+      await c.startNotifications();
+      this.car = c;
+      this.conectado = true;
+      this.onConexion(true);
+    }
+    _caida() {
+      const antes = this.conectado;
+      this.conectado = false; this.car = null;
+      if (antes) this.onConexion(false);
+      if (this.quiere) this._reconectar();
+    }
+    async _reconectar() {
+      if (this.reintentando) return;
+      this.reintentando = true;
+      let espera = 400;
+      while (this.quiere && !this.conectado) {
+        await dormir(espera);
+        if (!this.quiere) break;
+        try { await this._abrir(); } catch (e) { espera = Math.min(espera * 1.5, 4000); }
+      }
+      this.reintentando = false;
+    }
+    escribir(texto) {
+      const tarea = this.cola.then(async () => {
+        if (!this.conectado || !this.car) throw new Error('sin enlace');
+        for (const t of partir(texto)) {
+          const b = this.enc.encode(t);
+          if (this.car.writeValueWithoutResponse) await this.car.writeValueWithoutResponse(b);
+          else await this.car.writeValue(b);
+        }
+      });
+      this.cola = tarea.catch(() => {});
+      return tarea;
+    }
+    desconectar() {
+      this.quiere = false;
+      const antes = this.conectado;
+      this.conectado = false;
+      try { if (this.disp && this.disp.gatt.connected) this.disp.gatt.disconnect(); } catch (e) { /* nada */ }
+      if (antes) this.onConexion(false);
+    }
+  }
+
+  /* ---------- Simulador ---------- */
+  function azar(semilla) { // mulberry32
+    let a = semilla >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const envolver = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
+
+  // Lo que haría el firmware con el contrato WP. Los números de movimiento son del simulador, no del tractor.
+  class TractorSim {
+    constructor(op = {}) {
+      this.op = Object.assign({ vel: 300, giro: 90, escala: 1, tickMs: 50, eventos: true, rng: Math.random, reporteMs: 500 }, op);
+      this.puntos = []; this.estado = 0; this.n = 0; this.i = 0; this.fase = 0;
+      this.pose = { x: 0, y: 0, th: 0 }; this.wr = []; this.linea = ''; this.pend = null;
+      this.salida = () => {}; this.recibidas = []; this.descartadas = 0; this.tiradas = []; this.arranques = 0;
+      this.paso = null; this.ultReporte = 0; this.ultT = 0;
+      this.timer = setInterval(() => this._tick(), this.op.tickMs);
+    }
+    detener() { clearInterval(this.timer); }
+    recibir(trozo) {
+      for (const c of trozo) {
+        if (c === '\r' || c === '\n') {
+          if (this.linea.length) {
+            if (this.pend === null) { this.pend = this.linea; setTimeout(() => { const l = this.pend; this.pend = null; this._procesar(l); }, 15); }
+            else { this.descartadas++; this.tiradas.push(`${this.linea} (pendiente: ${this.pend})`); } // como el firmware: una sola línea pendiente
+          }
+          this.linea = '';
+        } else if (this.linea.length < 31) this.linea += c;
+      }
+    }
+    _decir(l) { this.salida(l + '\r\n'); }
+    _W() {
+      const p = this.pose;
+      this._decir(`W,${this.estado},${this.i},${this.n},${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.th * 10)},${this.fase}`);
+    }
+    _cuantos() { let k = 0; while (k < this.puntos.length && this.puntos[k]) k++; return k; }
+    _procesar(l) {
+      this.recibidas.push(l);
+      const L = l.toUpperCase().trim();
+      let m;
+      if (L === 'STOP') {
+        if (this.estado === 1) { this.estado = 3; this.fase = 0; this._decir('WP: cancelada por STOP'); this._W(); }
+        return;
+      }
+      if (L === 'WP BORRAR') {
+        if (this.estado === 1) { this._decir('WP: corriendo; manda STOP antes'); return; }
+        this.puntos = []; this.estado = 0; this.wr = []; this.i = 0; this.n = 0; this._decir('WP,0'); return;
+      }
+      if (L === 'WP ?') { this._W(); return; }
+      if (L === 'WP RES') { this.wr.forEach((r) => this._decir(r)); return; }
+      if ((m = /^WP GO (\d+) (\d+)$/.exec(L))) {
+        const n = +m[1], s = +m[2], tiene = this._cuantos();
+        if (this.estado === 1) { this._decir('WP: ya va corriendo'); return; }
+        if (n >= 1 && tiene >= n && suma(this.puntos.slice(0, n)) === s) { this._arrancar(n); this._decir(`WP: en marcha,${n}`); this._W(); }
+        else this._decir(`WP: no coincide,${tiene},${suma(this.puntos.slice(0, tiene))}`);
+        return;
+      }
+      if ((m = /^WP (\d+) (-?\d+) (-?\d+) (\d+)$/.exec(L))) {
+        const i = +m[1], x = +m[2], y = +m[3], s = +m[4];
+        if (i < 1 || i > MAX_PUNTOS || Math.abs(x) > LIM_MM || Math.abs(y) > LIM_MM || s > MAX_PARADA) { this._decir('WP: fuera de rango'); return; }
+        this.puntos[i - 1] = { x, y, s };
+        this._decir(`WP,${i},${x},${y},${s}`);
+        return;
+      }
+      if (L.startsWith('WP')) this._decir('WP: no entiendo ' + l.slice(0, 20));
+    }
+    _arrancar(n) {
+      this.n = n; this.i = 1; this.estado = 1; this.fase = 1; this.wr = []; this.arranques++;
+      this.pose = { x: 0, y: 0, th: 0 }; this.paso = { tipo: 'girar' };
+    }
+    _objetivo() { return this.i <= this.n ? this.puntos[this.i - 1] : { x: 0, y: 0, s: 0 }; }
+    _tick() {
+      const ahora = Date.now();
+      let dt = (this.op.tickMs / 1000) * this.op.escala;
+      if (this.estado === 1) {
+        while (dt > 0 && this.estado === 1) { const h = Math.min(dt, 0.05); this._paso(h); dt -= h; }
+        if (ahora - this.ultReporte >= this.op.reporteMs) { this.ultReporte = ahora; this._W(); }
+        if (ahora - this.ultT >= 3000) { this.ultT = ahora; this._decir('T,0,0,0,0,0,0,0,0,0'); } // ruido que la app ignora
+      }
+    }
+    _paso(dt) {
+      const o = this.op, P = this.pose, q = this.paso, rng = o.rng;
+      if (q.tipo === 'espera') {
+        q.t -= dt;
+        if (q.t <= 0) {
+          if (q.luego === 'esquivar') { this.fase = 3; this._decir('WP: esquivo por la izquierda'); this.paso = { tipo: 'esquivar', t: 2 }; }
+          else { this.fase = 1; this.paso = { tipo: 'girar' }; }
+        }
+        return;
+      }
+      if (q.tipo === 'esquivar') { // rodeo: se corre de lado y vuelve a apuntar
+        const a = (P.th + 60) * Math.PI / 180;
+        P.x += Math.cos(a) * o.vel * 0.6 * dt; P.y += Math.sin(a) * o.vel * 0.6 * dt;
+        q.t -= dt; if (q.t <= 0) { this.fase = 1; this.paso = { tipo: 'girar' }; }
+        return;
+      }
+      if (q.tipo === 'final') { // regresa al rumbo inicial
+        const e = envolver(0 - P.th), d = o.giro * dt;
+        if (Math.abs(e) <= d) { P.th = 0; this.estado = 2; this.fase = 0; this._decir(`WP: terminada, ${this.n} puntos y de regreso al origen`); this._W(); }
+        else P.th += Math.sign(e) * d;
+        return;
+      }
+      const T = this._objetivo();
+      const dx = T.x - P.x, dy = T.y - P.y, dist = Math.hypot(dx, dy);
+      if (q.tipo === 'girar') {
+        this.fase = 1;
+        if (dist < 5) { this.paso = { tipo: 'avanzar' }; return; }
+        const e = envolver(Math.atan2(dy, dx) * 180 / Math.PI - P.th), d = o.giro * dt;
+        if (Math.abs(e) <= d) { P.th += e; this.paso = { tipo: 'avanzar' }; } else P.th += Math.sign(e) * d;
+        return;
+      }
+      if (q.tipo === 'avanzar') {
+        this.fase = 0;
+        if (o.eventos && dist > 400) {
+          const r = rng();
+          if (r < 0.03 * dt) { this.fase = 5; this._decir('WP: obstaculo a 18 cm, espero'); this.paso = { tipo: 'espera', t: 1.5, luego: rng() < 0.6 ? 'esquivar' : 'girar' }; return; }
+          if (r < 0.04 * dt) { this.fase = 4; this._decir('WP: atorado, desatoro'); this.paso = { tipo: 'espera', t: 1.5, luego: 'girar' }; return; }
+        }
+        const d = o.vel * dt;
+        if (dist <= d) return this._llegar(T);
+        const h = Math.atan2(dy, dx) * 180 / Math.PI;
+        P.th += envolver(h - P.th) * Math.min(1, 4 * dt);
+        P.x += Math.cos(P.th * Math.PI / 180) * d; P.y += Math.sin(P.th * Math.PI / 180) * d;
+      }
+    }
+    _llegar(T) {
+      const rng = this.op.rng, P = this.pose;
+      const r = 4 + rng() * 32, a = rng() * 2 * Math.PI; // error de llegada simulado
+      P.x = T.x + Math.cos(a) * r; P.y = T.y + Math.sin(a) * r;
+      const linea = `WR,${this.i},${Math.round(P.x)},${Math.round(P.y)},${Math.round(Math.hypot(P.x - T.x, P.y - T.y))}`;
+      this.wr.push(linea); this._decir(linea);
+      if (this.i === this.n + 1) { this.fase = 1; this.paso = { tipo: 'final' }; return; }
+      const s = T.s;
+      this.i++;
+      if (s > 0) { this.fase = 2; this.paso = { tipo: 'espera', t: s, luego: 'girar' }; }
+      else { this.fase = 1; this.paso = { tipo: 'girar' }; }
+      this._W();
+    }
+  }
+
+  // Transporte falso tipo BLE: pierde líneas, fragmenta notificaciones y corta el enlace.
+  class TransporteSim {
+    constructor(sim, op = {}) {
+      this.sim = sim;
+      this.op = Object.assign({ latencia: [15, 60], perdSubida: 0.07, perdBajada: 0.07, fragmentar: true,
+        corteMs: [2000, 4000], cortarEnSubida: 9, cortarTrasGO: true, cortarCadaMs: 20000, rng: Math.random, fallas: true }, op);
+      this.conectado = false; this.quiere = false; this.onDatos = () => {}; this.onConexion = () => {};
+      this.colaSub = Promise.resolve(); this.colaBaj = Promise.resolve();
+      this.st = { cortes: 0, perdidasSub: 0, perdidasBaj: 0, trozosBaj: 0 };
+      this.cortadoSubida = false; this.cortadoGO = false; this.proxCorte = 0;
+      sim.salida = (t) => this._bajar(t);
+      this.timer = setInterval(() => this._vigia(), 200);
+    }
+    _r(a, b) { return a + (b - a) * this.op.rng(); }
+    _lat() { return this._r(this.op.latencia[0], this.op.latencia[1]); }
+    conectar() {
+      this.quiere = true;
+      return new Promise((res) => setTimeout(() => { this.conectado = true; this.onConexion(true); res(); }, 250));
+    }
+    desconectar() { this.quiere = false; const a = this.conectado; this.conectado = false; if (a) this.onConexion(false); }
+    detener() { clearInterval(this.timer); this.desconectar(); }
+    cortar(motivo = 'manual') {
+      if (!this.conectado) return;
+      this.conectado = false; this.st.cortes++;
+      if (this.alCortar) this.alCortar(motivo);
+      this.onConexion(false);
+      setTimeout(() => { if (this.quiere && !this.conectado) { this.conectado = true; this.onConexion(true); } }, this._r(...this.op.corteMs));
+    }
+    _vigia() { // cortes durante el recorrido
+      if (!this.op.fallas || !this.op.cortarCadaMs || this.sim.estado !== 1) { this.proxCorte = 0; return; }
+      const ahora = Date.now();
+      if (!this.proxCorte) this.proxCorte = ahora + this.op.cortarCadaMs * this._r(0.6, 1.2);
+      else if (ahora >= this.proxCorte) { this.proxCorte = 0; this.cortar('a media ruta'); }
+    }
+    escribir(texto) {
+      const tarea = this.colaSub.then(async () => {
+        if (!this.conectado) throw new Error('sin enlace');
+        const linea = texto.trim(), f = this.op.fallas;
+        const perder = f && linea && linea !== 'STOP' && this.op.rng() < this.op.perdSubida;
+        if (perder) this.st.perdidasSub++;
+        if (/^WP BORRAR$/.test(linea)) this.cortadoSubida = false;
+        const m = /^WP (\d+) /.exec(linea);
+        const cortarAqui = f && m && +m[1] === this.op.cortarEnSubida && !this.cortadoSubida;
+        const trozos = partir(texto);
+        for (let k = 0; k < trozos.length; k++) {
+          if (trozos[k].length > TROZO) throw new Error('trozo de más de 20 bytes');
+          await dormir(this._lat());
+          if (!this.conectado) throw new Error('sin enlace');
+          if (cortarAqui && k === trozos.length - 1) { // a media línea: el tractor se queda con un pedazo
+            this.cortadoSubida = true;
+            if (trozos.length === 1) this.sim.recibir(texto.slice(0, Math.max(1, texto.length - 6)));
+            this.cortar('a media subida');
+            throw new Error('sin enlace');
+          }
+          if (!perder) this.sim.recibir(trozos[k]);
+        }
+        if (f && this.op.cortarTrasGO && /^WP GO /.test(linea) && !perder && !this.cortadoGO) {
+          this.cortadoGO = true; this.cortar('justo después de GO');
+        }
+      });
+      this.colaSub = tarea.catch(() => {});
+      return tarea;
+    }
+    _bajar(texto) {
+      if (!this.conectado) return;
+      if (this.op.fallas && this.op.rng() < this.op.perdBajada) { this.st.perdidasBaj++; return; }
+      const trozos = [];
+      if (this.op.fallas && this.op.fragmentar) {
+        let k = 0;
+        while (k < texto.length) { const n = 1 + Math.floor(this.op.rng() * TROZO); trozos.push(texto.slice(k, k + n)); k += n; }
+      } else trozos.push(...partir(texto));
+      for (const t of trozos) {
+        this.colaBaj = this.colaBaj.then(async () => {
+          await dormir(this._lat() / 3);
+          if (this.conectado) { this.st.trozosBaj++; this.onDatos(t); }
+        });
+      }
+    }
+  }
+
+  return { MAX_LINEA, TROZO, MAX_PUNTOS, LIM_MM, MAX_PARADA, FASES, ESTADOS, CAIDA,
+    suma, lineaWP, lineaGO, partir, Rearmador, leer, validar, distancia,
+    Enlace, TransporteBLE, TractorSim, TransporteSim, azar, dormir };
+})();
+</script>
+
+<!-- ======================================================================
+     INTERFAZ
+     ====================================================================== -->
+<script>
+(() => {
+  'use strict';
+  const N = Nucleo;
+  const $ = (id) => document.getElementById(id);
+  const cv = $('lienzo'), ctx = cv.getContext('2d');
+  const params = new URLSearchParams(location.search);
+
+  const S = {
+    puntos: [], sel: -1, undo: [], ajuste: 100,
+    V: { ox: 0, oy: 0, esc: 0.08 }, // px por mm; origen en pantalla (px CSS)
+    enlace: null, tr: null, sim: null, simActivo: false,
+    pose: null, rastro: [], wr: new Map(), ultimoW: null, subiendo: false, enMarcha: false,
+  };
+
+  /* ---------- Almacenamiento (todo con try/catch) ---------- */
+  const LS_ACTUAL = 'tractor.rutaActual', LS_RUTAS = 'tractor.rutas';
+  function lsLeer(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function lsGuardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  function limpiarPuntos(arr) {
+    if (!Array.isArray(arr)) throw new Error('el archivo no trae una lista de puntos');
+    return arr.map((p, k) => {
+      const x = Math.round(Number(p.x)), y = Math.round(Number(p.y)), s = Math.round(Number(p.s || 0));
+      if (![x, y, s].every(Number.isFinite)) throw new Error(`punto ${k + 1} no es válido`);
+      return { x, y, s: Math.max(0, Math.min(N.MAX_PARADA, s)) };
+    });
+  }
+
+  /* ---------- Bitácora ---------- */
+  function log(texto, tipo = 'app') {
+    const d = document.createElement('div');
+    d.className = tipo;
+    const h = new Date();
+    d.textContent = `${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}:${String(h.getSeconds()).padStart(2, '0')} ${texto}`;
+    const b = $('bitacora');
+    b.prepend(d);
+    while (b.childElementCount > 300) b.lastChild.remove();
+  }
+
+  /* ---------- Edición ---------- */
+  function guardarUndo() { S.undo.push(JSON.stringify(S.puntos)); if (S.undo.length > 100) S.undo.shift(); }
+  function cambio(listaTambien = true) {
+    lsGuardar(LS_ACTUAL, S.puntos);
+    if (listaTambien) renderLista();
+    renderResumen(); renderBotones(); dibujar();
+  }
+  const ajustar = (v) => (S.ajuste ? Math.round(v / S.ajuste) * S.ajuste : Math.round(v));
+  function agregar(x, y) { guardarUndo(); S.puntos.push({ x: ajustar(x), y: ajustar(y), s: 0 }); S.sel = S.puntos.length - 1; cambio(); }
+
+  /* ---------- Vista: x adelante = arriba, y izquierda = izquierda ---------- */
+  const aPantalla = (x, y) => ({ sx: S.V.ox - y * S.V.esc, sy: S.V.oy - x * S.V.esc });
+  const aMundo = (sx, sy) => ({ x: (S.V.oy - sy) / S.V.esc, y: (S.V.ox - sx) / S.V.esc });
+  const tam = () => ({ w: cv.clientWidth, h: cv.clientHeight });
+  function centrar() {
+    const { w, h } = tam();
+    const pts = [{ x: 0, y: 0 }, ...S.puntos];
+    if (S.pose) pts.push(S.pose);
+    const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
+    const y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
+    const sx = Math.max(y1 - y0, 2000), sy = Math.max(x1 - x0, 2000);
+    S.V.esc = Math.max(0.004, Math.min(1.5, Math.min((w - 60) / sx, (h - 60) / sy)));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    S.V.ox = w / 2 + cy * S.V.esc; S.V.oy = h / 2 + cx * S.V.esc;
+    dibujar();
+  }
+
+  function pasoCuadricula() {
+    for (const p of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) if (p * S.V.esc >= 34) return p;
+    return 20000;
+  }
+  function dibujar() {
+    const dpr = window.devicePixelRatio || 1, { w, h } = tam();
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    // cuadrícula
+    const paso = pasoCuadricula(), mayor = paso * 5;
+    const a = aMundo(w, h), b = aMundo(0, 0); // a: x mín, y mín; b: x máx, y máx
+    ctx.lineWidth = 1; ctx.font = '11px system-ui';
+    for (let x = Math.floor(a.x / paso) * paso; x <= b.x; x += paso) {
+      const { sy } = aPantalla(x, 0);
+      ctx.strokeStyle = x === 0 ? '#9aa6b5' : (x % mayor === 0 ? '#dde3ea' : '#eef1f5');
+      ctx.beginPath(); ctx.moveTo(0, sy + 0.5); ctx.lineTo(w, sy + 0.5); ctx.stroke();
+      if (x % mayor === 0 && x !== 0) { ctx.fillStyle = '#8a96a5'; ctx.fillText(`x ${x / 1000} m`, 4, sy - 2); }
+    }
+    for (let y = Math.floor(a.y / paso) * paso; y <= b.y; y += paso) {
+      const { sx } = aPantalla(0, y);
+      ctx.strokeStyle = y === 0 ? '#9aa6b5' : (y % mayor === 0 ? '#dde3ea' : '#eef1f5');
+      ctx.beginPath(); ctx.moveTo(sx + 0.5, 0); ctx.lineTo(sx + 0.5, h); ctx.stroke();
+      if (y % mayor === 0 && y !== 0) { ctx.fillStyle = '#8a96a5'; ctx.fillText(`y ${y / 1000} m`, sx + 3, h - 22); }
+    }
+    $('escala').textContent = `cuadro: ${paso >= 1000 ? paso / 1000 + ' m' : paso / 10 + ' cm'}`;
+
+    const P = S.puntos, O = aPantalla(0, 0);
+    if (P.length) {
+      ctx.strokeStyle = '#1f5fbf'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(O.sx, O.sy);
+      for (const p of P) { const q = aPantalla(p.x, p.y); ctx.lineTo(q.sx, q.sy); }
+      ctx.stroke();
+      // regreso al origen (lo hace el firmware solo)
+      const u = aPantalla(P[P.length - 1].x, P[P.length - 1].y);
+      ctx.strokeStyle = '#7f9cc7'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(u.sx, u.sy); ctx.lineTo(O.sx, O.sy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (S.rastro.length > 1) {
+      ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 1.5; ctx.beginPath();
+      S.rastro.forEach((p, k) => { const q = aPantalla(p.x, p.y); if (k) ctx.lineTo(q.sx, q.sy); else ctx.moveTo(q.sx, q.sy); });
+      ctx.stroke();
+    }
+    const objetivo = S.enMarcha && S.ultimoW ? S.ultimoW.i : -1;
+    P.forEach((p, k) => {
+      const q = aPantalla(p.x, p.y), sel = k === S.sel;
+      if (k + 1 === objetivo) { ctx.strokeStyle = '#1d7a46'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.sx, q.sy, 16, 0, 7); ctx.stroke(); }
+      if (p.s > 0) {
+        ctx.strokeStyle = '#c56a00'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.sx, q.sy, 13, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#c56a00'; ctx.font = 'bold 11px system-ui'; ctx.fillText(`${p.s}s`, q.sx + 14, q.sy + 14);
+      }
+      ctx.fillStyle = sel ? '#17202b' : (S.wr.has(k + 1) ? '#1d7a46' : '#1f5fbf');
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, sel ? 11 : 9, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(k + 1), q.sx, q.sy + 0.5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    });
+    // dónde dio el tractor por alcanzado cada punto
+    for (const r of S.wr.values()) {
+      const q = aPantalla(r.x, r.y);
+      ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(q.sx - 4, q.sy - 4); ctx.lineTo(q.sx + 4, q.sy + 4); ctx.moveTo(q.sx + 4, q.sy - 4); ctx.lineTo(q.sx - 4, q.sy + 4); ctx.stroke();
+    }
+    flecha(0, 0, 0, '#17202b', 0.35); // el tractor al arrancar (símbolo, no está a escala)
+    if (S.pose) flecha(S.pose.x, S.pose.y, S.pose.th, '#d23c3c', 1);
+  }
+  function flecha(x, y, thGrados, color, alfa) {
+    const q = aPantalla(x, y), th = thGrados * Math.PI / 180;
+    const fx = -Math.sin(th), fy = -Math.cos(th);   // adelante del tractor, en pantalla
+    const lx = -Math.cos(th), ly = Math.sin(th);    // su izquierda, en pantalla
+    ctx.globalAlpha = alfa; ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(q.sx + fx * 16, q.sy + fy * 16);
+    ctx.lineTo(q.sx - fx * 10 + lx * 10, q.sy - fy * 10 + ly * 10);
+    ctx.lineTo(q.sx - fx * 5, q.sy - fy * 5);
+    ctx.lineTo(q.sx - fx * 10 - lx * 10, q.sy - fy * 10 - ly * 10);
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+
+  /* ---------- Gestos: tocar agrega, arrastrar punto lo mueve, arrastrar fondo desplaza, dos dedos zoom ---------- */
+  const dedos = new Map();
+  let gesto = null;
+  function golpe(sx, sy) {
+    let mejor = -1, md = 24;
+    S.puntos.forEach((p, k) => { const q = aPantalla(p.x, p.y); const d = Math.hypot(q.sx - sx, q.sy - sy); if (d <= md) { md = d; mejor = k; } });
+    return mejor;
+  }
+  function xy(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cv.addEventListener('pointerdown', (e) => {
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* nada */ }
+    const p = xy(e); dedos.set(e.pointerId, p);
+    if (dedos.size === 1) {
+      const k = golpe(p.x, p.y);
+      gesto = { tipo: k >= 0 ? 'punto' : 'pan', k, x0: p.x, y0: p.y, t0: performance.now(), movio: false, ox0: S.V.ox, oy0: S.V.oy, undo: false };
+    } else if (dedos.size === 2) {
+      const [a, b] = [...dedos.values()];
+      gesto = { tipo: 'pinza', d0: Math.hypot(a.x - b.x, a.y - b.y), esc0: S.V.esc, w: aMundo((a.x + b.x) / 2, (a.y + b.y) / 2) };
+    } else gesto = { tipo: 'nada' };
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!dedos.has(e.pointerId) || !gesto) return;
+    const p = xy(e); dedos.set(e.pointerId, p);
+    if (gesto.tipo === 'pinza' && dedos.size === 2) {
+      const [a, b] = [...dedos.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      S.V.esc = Math.max(0.004, Math.min(1.5, gesto.esc0 * d / Math.max(gesto.d0, 1)));
+      S.V.ox = mx + gesto.w.y * S.V.esc; S.V.oy = my + gesto.w.x * S.V.esc;
+      dibujar(); return;
+    }
+    if (gesto.tipo !== 'pan' && gesto.tipo !== 'punto') return;
+    const dx = p.x - gesto.x0, dy = p.y - gesto.y0;
+    if (!gesto.movio && Math.hypot(dx, dy) > 8) gesto.movio = true;
+    if (!gesto.movio) return;
+    if (gesto.tipo === 'pan') { S.V.ox = gesto.ox0 + dx; S.V.oy = gesto.oy0 + dy; dibujar(); }
+    else {
+      if (!gesto.undo) { guardarUndo(); gesto.undo = true; S.sel = gesto.k; }
+      const m = aMundo(p.x, p.y), q = S.puntos[gesto.k];
+      q.x = ajustar(m.x); q.y = ajustar(m.y);
+      renderResumen(); dibujar();
+    }
+  });
+  function soltar(e) {
+    if (!dedos.has(e.pointerId)) return;
+    dedos.delete(e.pointerId);
+    if (!gesto) return;
+    if (gesto.tipo === 'pinza' || gesto.tipo === 'nada') { gesto = dedos.size ? { tipo: 'nada' } : null; return; }
+    if (dedos.size) return;
+    const g = gesto; gesto = null;
+    if (e.type === 'pointercancel') { if (g.movio && g.tipo === 'punto') cambio(); return; }
+    if (g.tipo === 'punto') {
+      if (g.movio) cambio();
+      else { S.sel = S.sel === g.k ? -1 : g.k; renderLista(); renderBotones(); dibujar(); }
+      return;
+    }
+    if (g.tipo === 'pan' && !g.movio && performance.now() - g.t0 < 700) {
+      if (S.puntos.length >= N.MAX_PUNTOS) { log(`Ya hay ${N.MAX_PUNTOS} puntos: no caben más`, 'error'); return; }
+      const m = aMundo(g.x0, g.y0); agregar(m.x, m.y);
+    }
+  }
+  cv.addEventListener('pointerup', soltar);
+  cv.addEventListener('pointercancel', soltar);
+  cv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const p = xy(e), w = aMundo(p.x, p.y);
+    S.V.esc = Math.max(0.004, Math.min(1.5, S.V.esc * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+    S.V.ox = p.x + w.y * S.V.esc; S.V.oy = p.y + w.x * S.V.esc; dibujar();
+  }, { passive: false });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => dibujar()).observe(cv);
+
+  /* ---------- Lista de puntos ---------- */
+  const m2 = (mm) => (mm / 1000).toFixed(2);
+  function leerMetros(txt) { const v = parseFloat(String(txt).replace(',', '.')); return Number.isFinite(v) ? Math.round(v * 1000) : null; }
+  function renderLista() {
+    const filas = ['<div class="fila enc"><span>#</span><span>x (m)</span><span>y (m)</span><span>parada s</span><span></span><span></span></div>'];
+    S.puntos.forEach((p, k) => {
+      filas.push(`<div class="fila${k === S.sel ? ' sel' : ''}" data-k="${k}">
+        <span class="n">${k + 1}</span>
+        <input inputmode="decimal" data-c="x" value="${m2(p.x)}" aria-label="x del punto ${k + 1}">
+        <input inputmode="decimal" data-c="y" value="${m2(p.y)}" aria-label="y del punto ${k + 1}">
+        <input inputmode="numeric" data-c="s" value="${p.s}" aria-label="parada del punto ${k + 1}">
+        <button class="diez${p.s === 10 ? ' on' : ''}" data-a="diez" title="Parada de 10 s">10 s</button>
+        <button data-a="borrar" title="Borrar punto ${k + 1}">✕</button></div>`);
+    });
+    if (!S.puntos.length) filas.push('<p class="nota">Sin puntos todavía.</p>');
+    $('lista').innerHTML = filas.join('');
+  }
+  $('lista').addEventListener('change', (e) => {
+    const inp = e.target; if (inp.tagName !== 'INPUT') return;
+    const k = +inp.closest('.fila').dataset.k, c = inp.dataset.c, p = S.puntos[k];
+    let v = c === 's' ? Math.round(Number(inp.value)) : leerMetros(inp.value);
+    if (v === null || !Number.isFinite(v)) { renderLista(); return; }
+    if (c === 's') v = Math.max(0, Math.min(N.MAX_PARADA, v));
+    guardarUndo(); p[c] = v; cambio();
+  });
+  $('lista').addEventListener('click', (e) => {
+    const b = e.target.closest('button'), f = e.target.closest('.fila');
+    if (!f || f.classList.contains('enc')) return;
+    const k = +f.dataset.k;
+    if (!b) { if (e.target.tagName !== 'INPUT') { S.sel = k; renderLista(); renderBotones(); dibujar(); } return; }
+    guardarUndo();
+    if (b.dataset.a === 'diez') S.puntos[k].s = S.puntos[k].s === 10 ? 0 : 10;
+    else if (b.dataset.a === 'borrar') { S.puntos.splice(k, 1); S.sel = -1; }
+    cambio();
+  });
+
+  /* ---------- Resumen, avisos y botones ---------- */
+  const firma = (ps) => JSON.stringify(ps.map((p) => [p.x, p.y, p.s]));
+  function renderResumen() {
+    const P = S.puntos, d = N.distancia(P), paradas = P.filter((p) => p.s > 0).length;
+    $('info').innerHTML = `${P.length} puntos · ${(d / 1000).toFixed(2)} m` + (paradas ? `<br>${paradas} con parada` : '');
+    $('puntosCorto').textContent = `${P.length} · ${(d / 1000).toFixed(1)} m con el regreso`;
+    const v = N.validar(P), av = [];
+    if (P.length) v.errores.forEach((t) => av.push(`<div class="err">${t}</div>`));
+    v.avisos.forEach((t) => av.push(`<div class="adv">${t}</div>`));
+    const sub = S.enlace && S.enlace.rutaSubida;
+    if (sub && firma(sub.puntos) !== firma(P)) av.push('<div class="adv">Cambiaste la ruta después de enviarla: vuelve a enviarla.</div>');
+    $('avisos').innerHTML = av.join('');
+  }
+  function renderBotones() {
+    const con = !!(S.tr && S.tr.conectado), E = S.enlace;
+    $('bBorrar').disabled = S.sel < 0;
+    $('bInsertar').disabled = S.sel < 0 || S.puntos.length >= N.MAX_PUNTOS;
+    $('bDeshacer').disabled = !S.undo.length;
+    const valida = S.puntos.length > 0 && !N.validar(S.puntos).errores.length;
+    $('bEnviar').disabled = !E || !valida || S.subiendo || S.enMarcha;
+    const lista = !!(E && E.rutaSubida && firma(E.rutaSubida.puntos) === firma(S.puntos)) && !S.subiendo && !S.enMarcha;
+    $('bIniciar').disabled = !lista;
+    $('bIniciar').classList.toggle('listo', lista);
+    $('bConectar').textContent = S.tr && S.tr.quiere ? 'Desconectar' : 'Conectar';
+    const chip = $('chip');
+    if (!S.tr || !S.tr.quiere) { chip.textContent = 'sin conexión'; chip.className = 'chip mal'; }
+    else if (con) { chip.textContent = S.simActivo ? 'simulador' : 'conectado'; chip.className = 'chip ok'; }
+    else { chip.textContent = 'reconectando…'; chip.className = 'chip medio'; }
+    $('banner').classList.toggle('ver', S.enMarcha);
+  }
+  function renderVivo() {
+    const w = S.ultimoW, filas = [];
+    if (w) {
+      const dest = w.estado === 1 ? (w.i > w.n ? 'regresando al origen' : `punto ${w.i} de ${w.n}`) : '—';
+      filas.push(['Estado', N.ESTADOS[w.estado]], ['Va a', dest], ['Fase', w.estado === 1 ? N.FASES[w.fase] : '—'],
+        ['Posición', `x ${m2(w.x)} m · y ${m2(w.y)} m`], ['Rumbo', `${w.rumbo.toFixed(1)}°`]);
+      $('estadoCorto').textContent = w.estado === 1 ? `${N.FASES[w.fase]} · ${dest}` : N.ESTADOS[w.estado];
+    } else if (!S.subiendo) $('estadoCorto').textContent = S.tr && S.tr.conectado ? 'conectado' : '—';
+    $('vivo').innerHTML = filas.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
+    renderLlegadas();
+  }
+  function renderLlegadas() {
+    if (!S.wr.size) { $('llegadas').innerHTML = ''; return; }
+    const ref = (S.enlace && S.enlace.rutaSubida) ? S.enlace.rutaSubida : { puntos: S.puntos, n: S.puntos.length };
+    const rs = [...S.wr.values()].sort((a, b) => a.i - b.i);
+    const errs = rs.map((r) => r.err);
+    const prom = errs.reduce((a, b) => a + b, 0) / errs.length, max = Math.max(...errs);
+    const orig = rs.find((r) => r.i === ref.n + 1);
+    let h = `<p class="nota"><b>Llegadas:</b> ${rs.length} de ${ref.n + 1} · error promedio ${prom.toFixed(0)} mm · máximo ${max} mm` +
+      (orig ? ` · <b>al origen: ${orig.err} mm</b>` : '') + '</p>';
+    h += '<table><tr><th>#</th><th>objetivo (m)</th><th>llegó (m)</th><th>error</th></tr>';
+    for (const r of rs) {
+      const o = r.i <= ref.n ? ref.puntos[r.i - 1] : { x: 0, y: 0 };
+      h += `<tr><td>${r.i <= ref.n ? r.i : 'origen'}</td><td>${o ? m2(o.x) + ', ' + m2(o.y) : '?'}</td><td>${m2(r.x)}, ${m2(r.y)}</td><td>${r.err} mm</td></tr>`;
+    }
+    $('llegadas').innerHTML = h + '</table>';
+  }
+  function renderSim() {
+    if (!S.simActivo || !S.tr || !S.tr.st) { $('simStats').innerHTML = ''; return; }
+    const st = S.tr.st, E = S.enlace;
+    const f = [['Cortes', st.cortes], ['Líneas perdidas app→tractor', st.perdidasSub], ['Líneas perdidas tractor→app', st.perdidasBaj],
+      ['Trozos recibidos', st.trozosBaj], ['Reintentos de la app', E ? E.stats.reintentos : 0], ['GO enviados', E ? E.stats.go : 0],
+      ['Arranques en el tractor', S.sim ? S.sim.arranques : 0], ['Líneas descartadas por el tractor', S.sim ? S.sim.descartadas : 0]];
+    $('simStats').innerHTML = f.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
+  }
+
+  /* ---------- Conexión ---------- */
+  function crearEnlace() {
+    if (S.simActivo) {
+      S.sim = new N.TractorSim({ escala: +$('sEscala').value });
+      S.tr = new N.TransporteSim(S.sim, { fallas: $('cFallas').checked });
+      S.tr.alCortar = (m) => log(`[simulador] corte del enlace ${m}`, 'error');
+    } else {
+      S.tr = new N.TransporteBLE((t) => log(t));
+    }
+    const E = new N.Enlace(S.tr);
+    S.enlace = E;
+    E.on('log', (t, tipo) => log(t, tipo));
+    E.on('conexion', (ok) => { log(ok ? 'Enlace arriba' : 'Se cayó el enlace', ok ? 'ok' : 'error'); renderBotones(); renderVivo(); });
+    E.on('progreso', (i, n) => {
+      $('progreso').classList.add('ver');
+      $('progreso').firstElementChild.style.width = `${n ? (100 * i) / n : 0}%`;
+      $('estadoCorto').textContent = `subiendo ${i} de ${n}`;
+    });
+    E.on('W', (w, antes) => {
+      S.ultimoW = w;
+      S.enMarcha = w.estado === 1;
+      if (w.estado === 1 || (antes && antes.estado === 1)) {
+        S.pose = { x: w.x, y: w.y, th: w.rumbo };
+        const u = S.rastro[S.rastro.length - 1];
+        if (!u || Math.hypot(u.x - w.x, u.y - w.y) > 20) S.rastro.push({ x: w.x, y: w.y });
+      }
+      if (!antes || antes.fase !== w.fase || antes.i !== w.i || antes.estado !== w.estado) renderBotones();
+      renderVivo(); dibujar();
+    });
+    E.on('WR', (r) => {
+      const n = E.rutaSubida ? E.rutaSubida.n : (S.ultimoW ? S.ultimoW.n : 1e9);
+      if (!S.wr.has(r.i)) log(`Llegó ${r.i > n ? 'al origen' : 'al punto ' + r.i}: quedó a ${r.err} mm`, 'tractor');
+      S.wr.set(r.i, r); renderVivo(); dibujar();
+    });
+    E.on('arranque', () => { S.enMarcha = true; renderBotones(); });
+    E.on('fin', (w) => { S.enMarcha = false; log(`Ruta ${N.ESTADOS[w.estado]}`, w.estado === 2 ? 'ok' : 'error'); renderBotones(); renderVivo(); dibujar(); });
+    return E;
+  }
+  function soltarEnlace() {
+    if (S.enlace) S.enlace.cerrar();
+    if (S.sim) S.sim.detener();
+    if (S.tr && S.tr.detener) S.tr.detener();
+    S.enlace = null; S.tr = null; S.sim = null; S.ultimoW = null; S.enMarcha = false; S.pose = null; S.subiendo = false;
+    renderBotones(); renderVivo(); renderSim(); dibujar();
+  }
+  $('bConectar').addEventListener('click', async (e) => {
+    if (S.tr && S.tr.quiere) { soltarEnlace(); log('Desconectado a mano'); return; }
+    const E = crearEnlace();
+    log(S.simActivo ? 'Conectando al simulador…' : 'Buscando el HC-06… (con Shift en la computadora: todos los dispositivos)');
+    renderBotones();
+    try { await E.conectar(e.shiftKey); }
+    catch (err) {
+      log(`No se pudo conectar: ${err.message}`, 'error');
+      if (!S.simActivo) log('Si no aparece: tractor prendido, Bluetooth (y ubicación, en Android) prendidos, y nadie más conectado al módulo (cierra la GUI de la laptop).');
+      soltarEnlace();
+    }
+    renderBotones();
+  });
+  $('cSim').addEventListener('change', () => {
+    if (S.tr) soltarEnlace();
+    S.simActivo = $('cSim').checked;
+    $('simPanel').classList.toggle('ver', S.simActivo);
+    log(S.simActivo ? 'Modo simulador: «Conectar» habla con un tractor falso' : 'Modo Bluetooth real');
+    renderBotones();
+  });
+  $('cFallas').addEventListener('change', () => { if (S.tr && S.tr.op) S.tr.op.fallas = $('cFallas').checked; });
+  $('sEscala').addEventListener('change', () => { if (S.sim) S.sim.op.escala = +$('sEscala').value; });
+  $('bCortar').addEventListener('click', () => { if (S.tr && S.tr.cortar) S.tr.cortar('manual'); });
+
+  /* ---------- Enviar, iniciar, parar ---------- */
+  $('bEnviar').addEventListener('click', async () => {
+    const E = S.enlace; if (!E) return;
+    S.subiendo = true; renderBotones();
+    log(`Enviando ${S.puntos.length} puntos…`);
+    try { await E.subir(S.puntos); S.wr.clear(); S.rastro = []; S.pose = null; }
+    catch (err) { log(`No se pudo enviar la ruta: ${err.message}`, 'error'); }
+    S.subiendo = false; $('progreso').classList.remove('ver'); renderResumen(); renderBotones(); renderVivo(); dibujar();
+  });
+  $('bIniciar').addEventListener('click', async () => {
+    const E = S.enlace; if (!E) return;
+    if (!S.simActivo && !confirm('¿Arrancar el tractor? Revisa que el área esté libre y que esté parado en el origen, apuntando hacia adelante.')) return;
+    S.subiendo = true; renderBotones();
+    S.wr.clear(); S.rastro = [{ x: 0, y: 0 }]; S.pose = { x: 0, y: 0, th: 0 };
+    try { await E.iniciar(); }
+    catch (err) { log(`No arrancó: ${err.message}`, 'error'); }
+    S.subiendo = false; renderBotones(); renderVivo(); dibujar();
+  });
+  $('bParar').addEventListener('click', async () => {
+    if (!S.enlace) { log('PARAR: no hay conexión con el tractor', 'error'); return; }
+    S.subiendo = false;
+    $('progreso').classList.remove('ver');
+    const ok = await S.enlace.parar();
+    if (ok) log('STOP enviado', 'stop');
+    renderBotones();
+  });
+
+  /* ---------- Barra de herramientas ---------- */
+  $('bDeshacer').addEventListener('click', () => { if (!S.undo.length) return; S.puntos = JSON.parse(S.undo.pop()); S.sel = -1; cambio(); });
+  $('bBorrar').addEventListener('click', () => { if (S.sel < 0) return; guardarUndo(); S.puntos.splice(S.sel, 1); S.sel = -1; cambio(); });
+  $('bInsertar').addEventListener('click', () => {
+    if (S.sel < 0) return;
+    const b = S.puntos[S.sel], a = S.sel ? S.puntos[S.sel - 1] : { x: 0, y: 0 };
+    guardarUndo();
+    S.puntos.splice(S.sel, 0, { x: ajustar((a.x + b.x) / 2), y: ajustar((a.y + b.y) / 2), s: 0 });
+    cambio();
+  });
+  $('bCentrar').addEventListener('click', centrar);
+  $('sAjuste').addEventListener('change', () => { S.ajuste = +$('sAjuste').value; });
+  $('bLimpiarLog').addEventListener('click', (e) => { e.stopPropagation(); $('bitacora').innerHTML = ''; });
+  document.querySelectorAll('section > h2').forEach((h) => h.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const s = h.parentElement; s.classList.toggle('cerrada');
+    const m = h.querySelector('.mas'); if (s.id === 'secRutas' && m) m.textContent = s.classList.contains('cerrada') ? 'abrir' : 'cerrar';
+  }));
+
+  /* ---------- Rutas guardadas, exportar e importar ---------- */
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  function renderRutas() {
+    const r = lsLeer(LS_RUTAS, {}), nombres = Object.keys(r).sort();
+    $('sRutas').innerHTML = nombres.length ? nombres.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('') : '<option value="">(no hay rutas guardadas)</option>';
+  }
+  $('bGuardar').addEventListener('click', () => {
+    const n = $('tNombre').value.trim();
+    if (!n) { $('notaGuardado').textContent = 'Ponle nombre a la ruta.'; return; }
+    const r = lsLeer(LS_RUTAS, {});
+    r[n] = { puntos: S.puntos, fecha: new Date().toISOString() };
+    $('notaGuardado').textContent = lsGuardar(LS_RUTAS, r) ? `Guardada «${n}» en este teléfono.` : 'No se pudo guardar (el navegador no deja usar el almacenamiento). Usa «Exportar JSON».';
+    renderRutas(); $('sRutas').value = n;
+  });
+  $('bCargar').addEventListener('click', () => {
+    const n = $('sRutas').value, r = lsLeer(LS_RUTAS, {});
+    if (!r[n]) return;
+    try { const ps = limpiarPuntos(r[n].puntos); guardarUndo(); S.puntos = ps; }
+    catch (err) { $('notaGuardado').textContent = `No se pudo cargar: ${err.message}`; return; }
+    S.sel = -1; $('tNombre').value = n; cambio(); centrar();
+    $('notaGuardado').textContent = `Cargada «${n}».`;
+  });
+  $('bBorrarRuta').addEventListener('click', () => {
+    const n = $('sRutas').value, r = lsLeer(LS_RUTAS, {});
+    if (!r[n] || !confirm(`¿Borrar la ruta guardada «${n}»?`)) return;
+    delete r[n]; lsGuardar(LS_RUTAS, r); renderRutas();
+  });
+  $('bExportar').addEventListener('click', () => {
+    const nombre = $('tNombre').value.trim() || 'ruta';
+    const datos = { formato: 'tractor-ruta', version: 1, nombre, unidades: 'mm, s',
+      marco: 'x hacia adelante, y hacia la izquierda; origen = donde arranca el tractor',
+      puntos: S.puntos, suma: N.suma(S.puntos) };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+    a.download = `${nombre.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]/g, '_')}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('bImportar').addEventListener('click', () => $('fImportar').click());
+  $('fImportar').addEventListener('change', async () => {
+    const f = $('fImportar').files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      const ps = limpiarPuntos(Array.isArray(d) ? d : d.puntos);
+      guardarUndo(); S.puntos = ps; S.sel = -1; if (d.nombre) $('tNombre').value = d.nombre; cambio(); centrar();
+      $('notaGuardado').textContent = `Importada: ${ps.length} puntos.`;
+    } catch (err) { $('notaGuardado').textContent = `No se pudo importar: ${err.message}`; }
+    $('fImportar').value = '';
+  });
+  $('bNueva').addEventListener('click', () => {
+    if (S.puntos.length && !confirm('¿Empezar una ruta vacía? (se puede deshacer)')) return;
+    guardarUndo(); S.puntos = []; S.sel = -1; $('tNombre').value = ''; cambio(); centrar();
+  });
+  $('bEjemplo').addEventListener('click', () => {
+    // Recorrido de prueba: zigzag de ida y de regreso, 34 puntos y 3 paradas de 10 s (como pide el reto).
+    const ps = [];
+    for (let k = 0; k < 17; k++) ps.push({ x: 600 + k * 500, y: k % 2 ? 600 : -600, s: 0 });
+    for (let k = 16; k >= 0; k--) ps.push({ x: 600 + k * 500, y: k % 2 ? -2400 : -3600, s: 0 });
+    ps[5].s = 10; ps[16].s = 10; ps[28].s = 10;
+    guardarUndo(); S.puntos = ps; S.sel = -1; $('tNombre').value = 'prueba-34'; cambio(); centrar();
+  });
+
+  /* ---------- Arranque ---------- */
+  S.puntos = (() => { try { return limpiarPuntos(lsLeer(LS_ACTUAL, [])); } catch (e) { return []; } })();
+  if (params.get('sim') === '1') { $('cSim').checked = true; S.simActivo = true; $('simPanel').classList.add('ver'); }
+  if (!N.TransporteBLE.disponible() && !S.simActivo)
+    log('Este navegador no tiene Web Bluetooth: para el tractor usa Chrome en Android (o Bluefy en iPhone). El simulador sí funciona.', 'error');
+  renderRutas(); renderLista(); renderResumen(); renderBotones(); renderVivo();
+  requestAnimationFrame(centrar);
+  setInterval(renderSim, 500);
+  window.__app = { S, N, centrar, dibujar }; // para pruebas desde la consola
+})();
+</script>
+</body>
+</html>
