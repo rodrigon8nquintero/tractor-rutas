@@ -14,24 +14,35 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; background: var(--fondo); color: var(--texto);
   font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-body { padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 12px); }
-button, select, input { font: inherit; color: inherit; }
+body { padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 12px);
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+/* 16 px en campos: con menos, iOS hace zoom a la página al enfocarlos */
+button, select, input, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: 16px; }
 button { border: 1px solid var(--linea); background: var(--panel); border-radius: 10px;
-  padding: 9px 12px; min-height: 42px; cursor: pointer; }
+  padding: 9px 12px; min-height: 44px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:disabled { opacity: .45; cursor: default; }
 button.prim { background: var(--azul); color: #fff; border-color: var(--azul); }
-button.peq { min-height: 34px; padding: 5px 9px; font-size: 14px; }
+button.peq { min-height: 44px; padding: 5px 10px; font-size: 14px; }
+button.confirmar { background: var(--naranja) !important; border-color: var(--naranja) !important; color: #fff !important; }
 header { position: sticky; top: 0; z-index: 5; background: #1f3a5f; color: #fff;
-  display: flex; align-items: center; gap: 8px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); }
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px; padding-top: calc(6px + env(safe-area-inset-top));
+  padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
 header h1 { font-size: 16px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-header button { min-height: 36px; padding: 6px 10px; background: #fff; color: #1f3a5f; border: 0; }
+header button { min-height: 44px; padding: 6px 10px; background: #fff; color: #1f3a5f; border: 0; }
+#sinBT { display: none; margin: 8px 12px 0; padding: 10px 12px; border-radius: 10px; background: #fdeaea; color: var(--rojo-osc);
+  border: 1px solid #f0b9b9; font-size: 14px; }
+#sinBT.ver { display: block; }
+#respaldo { width: 100%; height: 120px; font: 13px/1.3 ui-monospace, Consolas, monospace; border: 1px solid var(--linea); border-radius: 8px; padding: 6px; }
 .chip { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: #ffffff22; white-space: nowrap; }
 .chip.ok { background: #2e9b5c; } .chip.mal { background: #b33; } .chip.medio { background: #c58a00; }
 label.sim { font-size: 13px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 #lienzoCaja { position: relative; height: 52vh; min-height: 280px; background: #fff; border-bottom: 1px solid var(--linea); }
-#lienzo { width: 100%; height: 100%; display: block; touch-action: none; }
+#lienzoCaja { overscroll-behavior: contain; }
+#lienzo { width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #escala, #info { pointer-events: none; }
 #escala { position: absolute; left: 8px; bottom: 6px; font-size: 12px; color: var(--suave); background: #ffffffcc; padding: 1px 5px; border-radius: 4px; }
 #info { position: absolute; right: 8px; top: 6px; font-size: 13px; background: #ffffffdd; padding: 3px 7px; border-radius: 6px; text-align: right; }
@@ -57,12 +68,13 @@ section.cerrada .cuerpo { display: none; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 5px 4px; border-bottom: 1px solid #eef1f5; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
-#lista .fila { display: grid; grid-template-columns: 28px 1fr 1fr 52px 44px 34px; gap: 4px; align-items: center; padding: 4px 0; border-bottom: 1px solid #eef1f5; }
+#lista .fila { display: grid; grid-template-columns: 26px 1fr 1fr 46px 44px 44px; gap: 4px; align-items: center; padding: 4px 0; border-bottom: 1px solid #eef1f5; }
+#lista input { scroll-margin-bottom: 110px; scroll-margin-top: 70px; }
 #lista .fila.sel { background: var(--azul-claro); border-radius: 6px; }
 #lista .enc { font-size: 12px; color: var(--suave); }
-#lista input { width: 100%; min-width: 0; padding: 6px 4px; border: 1px solid var(--linea); border-radius: 7px; text-align: right; background: #fff; }
+#lista input { width: 100%; min-width: 0; min-height: 44px; padding: 6px 4px; border: 1px solid var(--linea); border-radius: 7px; text-align: right; background: #fff; }
 #lista .n { font-weight: 600; text-align: center; color: var(--azul); }
-#lista button { min-height: 34px; padding: 2px 0; font-size: 13px; }
+#lista button { min-height: 44px; padding: 2px 0; font-size: 13px; }
 #lista button.diez.on { background: var(--naranja); color: #fff; border-color: var(--naranja); }
 #bitacora { max-height: 260px; overflow: auto; font: 12px/1.35 ui-monospace, Consolas, monospace; background: #f8f9fb; border-radius: 8px; padding: 6px; }
 #bitacora div { padding: 1px 0; border-bottom: 1px dotted #e3e7ee; word-break: break-word; }
@@ -70,12 +82,13 @@ th:first-child, td:first-child { text-align: left; }
 #bitacora .reintento { color: #8a5a00; } #bitacora .stop { color: var(--rojo); font-weight: 700; }
 #bitacora .otra { color: #777; } #bitacora .ok { color: var(--verde); font-weight: 600; }
 .fila2 { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.fila2 input[type=text], .fila2 select { flex: 1; min-width: 120px; padding: 8px; border: 1px solid var(--linea); border-radius: 9px; background: #fff; }
+.fila2 input[type=text], .fila2 select { flex: 1; min-width: 120px; min-height: 44px; padding: 8px; border: 1px solid var(--linea); border-radius: 9px; background: #fff; }
+.herr select { min-height: 44px; }
 .nota { font-size: 12px; color: var(--suave); margin: 6px 0 0; }
 #simPanel { display: none; } #simPanel.ver { display: block; }
 .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #ffffffee;
   border-top: 1px solid var(--linea); display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  padding: 8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
 .barra button { min-height: 54px; font-weight: 600; font-size: 15px; }
 #bParar { background: var(--rojo); border-color: var(--rojo-osc); color: #fff; font-size: 20px; letter-spacing: .04em; }
 #bParar:active { background: var(--rojo-osc); }
@@ -96,6 +109,9 @@ th:first-child, td:first-child { text-align: left; }
   <div id="escala"></div>
 </div>
 <div id="banner">El tractor ya corre solo; puedes desconectar.</div>
+<div id="sinBT"><b>Este navegador no tiene Bluetooth para páginas.</b> En iPhone abre este mismo link en la app
+  <b>Bluefy</b> (App Store); en Android, en <b>Chrome</b>. Aquí sí puedes trazar, guardar y exportar la ruta,
+  y probarla con el «Simulador».</div>
 
 <div class="herr">
   <button class="peq" id="bDeshacer">Deshacer</button>
@@ -113,6 +129,7 @@ th:first-child, td:first-child { text-align: left; }
   <h2>Tractor <span class="mas" id="estadoCorto">—</span></h2>
   <div class="cuerpo">
     <div id="progreso"><div></div></div>
+    <div class="fila2" id="filaTodos"><button class="peq" id="bTodos">¿No aparece el HC-06? Buscar todos</button></div>
     <div class="vivo" id="vivo"></div>
     <div id="llegadas"></div>
   </div>
@@ -138,6 +155,16 @@ th:first-child, td:first-child { text-align: left; }
     </div>
     <div class="fila2"><button id="bNueva">Ruta nueva (vacía)</button><button id="bEjemplo">Ruta de prueba (34 puntos)</button></div>
     <p class="nota" id="notaGuardado"></p>
+  </div>
+</section>
+
+<section id="secRespaldo" class="cerrada">
+  <h2>Respaldo: comandos para otra app <span class="mas">abrir</span></h2>
+  <div class="cuerpo">
+    <p class="nota">Por si el Bluetooth de esta página falla: copia las líneas y pégalas <b>una por una</b> en una app de
+      terminal BLE (LightBlue, BLE Terminal), esperando la respuesta de cada una. La última, <b>WP GO</b>, arranca el tractor.</p>
+    <div class="fila2"><button id="bCopiar">Copiar comandos</button></div>
+    <textarea id="respaldo" readonly aria-label="Comandos de la ruta"></textarea>
   </div>
 </section>
 
@@ -201,6 +228,8 @@ const Nucleo = (() => {
   }
   const lineaWP = (i, p) => revisarLinea(`WP ${i} ${p.x} ${p.y} ${p.s}`);
   const lineaGO = (puntos) => revisarLinea(`WP GO ${puntos.length} ${suma(puntos)}`);
+  // Todas las líneas de una ruta, en orden, para pegarlas a mano en otra app (respaldo).
+  const comandos = (puntos) => ['WP BORRAR', ...puntos.map((p, k) => lineaWP(k + 1, p)), lineaGO(puntos)];
   // Parte un texto en trozos de ≤ 20 bytes (todo es ASCII: 1 carácter = 1 byte).
   function partir(texto, tam = TROZO) {
     const out = [];
@@ -280,7 +309,8 @@ const Nucleo = (() => {
   class Enlace {
     constructor(tr, op = {}) {
       this.tr = tr;
-      this.op = Object.assign({ timeoutMs: 1500, reintentos: 5, quietoMs: 800, maxResMs: 6000, resubidas: 2, esperaOcupadoMs: 15000, sinWms: 2500 }, op);
+      this.op = Object.assign({ timeoutMs: 1500, reintentos: 5, quietoMs: 800, maxResMs: 6000, resubidas: 2, esperaOcupadoMs: 15000, sinWms: 2500, separacionMs: 80 }, op);
+      this.ultimaEscritura = 0;
       this.rear = new Rearmador();
       this.oy = {};
       this.esp = null;            // respuesta que se está esperando
@@ -361,6 +391,11 @@ const Nucleo = (() => {
         await this.tr.escribir('\n');
         await dormir(150); // si había pedazo, el tractor lo tiene pendiente: la siguiente línea se perdería
       }
+      // Separación mínima entre líneas: una W periódica puede pasar por la respuesta a «WP ?»
+      // cuando el tractor todavía no procesa esa línea; sin esta pausa, la siguiente se perdería.
+      const falta = this.ultimaEscritura + this.op.separacionMs - Date.now();
+      if (falta > 0) await dormir(falta);
+      this.ultimaEscritura = Date.now();
       this.stats.enviadas++;
       this.emit('enviada', linea);
       await this.tr.escribir(linea + '\n');
@@ -369,13 +404,14 @@ const Nucleo = (() => {
     async _unaVez(linea, pred, g) {
       await this._esperarConexion(g);
       this._chequear(g);
-      const p = new Promise((res) => {
-        const e = { pred, res, timer: null };
-        e.timer = setTimeout(() => { if (this.esp === e) this.esp = null; res(null); }, this.op.timeoutMs);
-        this.esp = e;
-      });
+      let res;
+      const p = new Promise((r) => { res = r; });
+      const e = { pred, res, timer: null };
+      this.esp = e; // desde antes de escribir: la respuesta puede llegar mientras se escribe
       try { await this._escribir(linea); }
-      catch (err) { if (this.esp) { const e = this.esp; this.esp = null; clearTimeout(e.timer); e.res(CAIDA); } }
+      catch (err) { if (this.esp === e) { this.esp = null; res(CAIDA); } }
+      // el plazo cuenta desde que la línea salió (no desde antes de las pausas de _escribir)
+      if (this.esp === e) e.timer = setTimeout(() => { if (this.esp === e) this.esp = null; res(null); }, this.op.timeoutMs);
       const r = await p;
       this._chequear(g);
       return r;
@@ -452,6 +488,13 @@ const Nucleo = (() => {
         // Siempre se pregunta antes del primer GO (p. ej. al repetir una ruta ya corrida).
         const w0 = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
         if (w0.estado === 1) throw new Error('el tractor ya va corriendo una ruta');
+        if (w0.estado !== 0) {
+          // Con una ruta ya terminada o cancelada, un «terminada» después de GO sería ambiguo.
+          // Se vuelve a subir: «WP BORRAR» lo deja libre (0) y así cualquier 2/3 posterior es de esta ruta.
+          this.log(`El tractor tiene una ruta ${ESTADOS[w0.estado]}; la vuelvo a subir antes de arrancar`, 'reintento');
+          await this._subir(ru.puntos, g);
+        }
+        this.wrVistos.clear();
         for (;;) {
           this.stats.go++;
           const r = await this._unaVez(lineaGO(ru.puntos),
@@ -466,7 +509,13 @@ const Nucleo = (() => {
           this.log('No llegó la confirmación del arranque; pregunto el estado antes de repetir', 'reintento');
           const w = await this.pedir('WP ?', (m) => m.tipo === 'W', null, g);
           if (w.estado === 1) return this._arranco('por estado');
-          if (w.estado >= 2) throw new Error(`el tractor reporta la ruta ${ESTADOS[w.estado]}; no la vuelvo a arrancar`);
+          if (w.estado >= 2) {
+            // Estaba libre antes de GO: arrancó y ya acabó mientras no había enlace. No se repite GO; se traen los resultados.
+            this.log(`Arrancó y ya quedó ${ESTADOS[w.estado]} mientras no había enlace`, w.estado === 2 ? 'ok' : 'error');
+            this.emit('fin', w);
+            await this._res(g, w);
+            return true;
+          }
           if (++intentos > this.op.reintentos) throw new Error('el tractor no arrancó');
           // estado 0 (libre): no arrancó, se puede mandar GO otra vez
         }
@@ -828,7 +877,7 @@ const Nucleo = (() => {
   }
 
   return { MAX_LINEA, TROZO, MAX_PUNTOS, LIM_MM, MAX_PARADA, FASES, ESTADOS, CAIDA,
-    suma, lineaWP, lineaGO, partir, Rearmador, leer, validar, distancia,
+    suma, lineaWP, lineaGO, comandos, partir, Rearmador, leer, validar, distancia,
     Enlace, TransporteBLE, TractorSim, TransporteSim, azar, dormir };
 })();
 </script>
@@ -881,7 +930,7 @@ const Nucleo = (() => {
   function cambio(listaTambien = true) {
     lsGuardar(LS_ACTUAL, S.puntos);
     if (listaTambien) renderLista();
-    renderResumen(); renderBotones(); dibujar();
+    renderResumen(); renderBotones(); renderRespaldo(); dibujar();
   }
   const ajustar = (v) => (S.ajuste ? Math.round(v / S.ajuste) * S.ajuste : Math.round(v));
   function agregar(x, y) { guardarUndo(); S.puntos.push({ x: ajustar(x), y: ajustar(y), s: 0 }); S.sel = S.puntos.length - 1; cambio(); }
@@ -1053,18 +1102,34 @@ const Nucleo = (() => {
     S.V.ox = p.x + w.y * S.V.esc; S.V.oy = p.y + w.x * S.V.esc; dibujar();
   }, { passive: false });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => dibujar()).observe(cv);
+  // iOS: el pellizco sobre el lienzo no debe hacer zoom a la página
+  ['gesturestart', 'gesturechange'].forEach((t) => cv.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+  // confirm() puede no existir dentro de una app con WebView (Bluefy): se confirma tocando dos veces el mismo botón.
+  function dosToques(boton, texto, accion) {
+    if (boton.dataset.armado === '1') {
+      boton.dataset.armado = ''; boton.classList.remove('confirmar'); boton.textContent = boton.dataset.original;
+      clearTimeout(boton._t); accion(); return;
+    }
+    boton.dataset.original = boton.textContent; boton.dataset.armado = '1';
+    boton.classList.add('confirmar'); boton.textContent = texto;
+    boton._t = setTimeout(() => { boton.dataset.armado = ''; boton.classList.remove('confirmar'); boton.textContent = boton.dataset.original; }, 4000);
+  }
 
   /* ---------- Lista de puntos ---------- */
   const m2 = (mm) => (mm / 1000).toFixed(2);
+  // x, y llevan signo: el teclado decimal de iOS no tiene «-», así que va el teclado normal (en «123» están «-» y «.»).
+  const ATR_NUM = 'type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
   function leerMetros(txt) { const v = parseFloat(String(txt).replace(',', '.')); return Number.isFinite(v) ? Math.round(v * 1000) : null; }
   function renderLista() {
     const filas = ['<div class="fila enc"><span>#</span><span>x (m)</span><span>y (m)</span><span>parada s</span><span></span><span></span></div>'];
     S.puntos.forEach((p, k) => {
       filas.push(`<div class="fila${k === S.sel ? ' sel' : ''}" data-k="${k}">
         <span class="n">${k + 1}</span>
-        <input inputmode="decimal" data-c="x" value="${m2(p.x)}" aria-label="x del punto ${k + 1}">
-        <input inputmode="decimal" data-c="y" value="${m2(p.y)}" aria-label="y del punto ${k + 1}">
-        <input inputmode="numeric" data-c="s" value="${p.s}" aria-label="parada del punto ${k + 1}">
+        <input ${ATR_NUM} data-c="x" value="${m2(p.x)}" aria-label="x del punto ${k + 1}">
+        <input ${ATR_NUM} data-c="y" value="${m2(p.y)}" aria-label="y del punto ${k + 1}">
+        <input inputmode="numeric" enterkeyhint="done" autocomplete="off" data-c="s" value="${p.s}" aria-label="parada del punto ${k + 1}">
         <button class="diez${p.s === 10 ? ' on' : ''}" data-a="diez" title="Parada de 10 s">10 s</button>
         <button data-a="borrar" title="Borrar punto ${k + 1}">✕</button></div>`);
     });
@@ -1078,6 +1143,11 @@ const Nucleo = (() => {
     if (v === null || !Number.isFinite(v)) { renderLista(); return; }
     if (c === 's') v = Math.max(0, Math.min(N.MAX_PARADA, v));
     guardarUndo(); p[c] = v; cambio();
+  });
+  // Que el teclado no tape el campo: al enfocarlo, se centra cuando el teclado ya subió.
+  $('lista').addEventListener('focusin', (e) => {
+    if (e.target.tagName !== 'INPUT') return;
+    setTimeout(() => { try { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { e.target.scrollIntoView(); } }, 350);
   });
   $('lista').addEventListener('click', (e) => {
     const b = e.target.closest('button'), f = e.target.closest('.fila');
@@ -1119,6 +1189,8 @@ const Nucleo = (() => {
     else if (con) { chip.textContent = S.simActivo ? 'simulador' : 'conectado'; chip.className = 'chip ok'; }
     else { chip.textContent = 'reconectando…'; chip.className = 'chip medio'; }
     $('banner').classList.toggle('ver', S.enMarcha);
+    $('sinBT').classList.toggle('ver', !S.simActivo && !N.TransporteBLE.disponible());
+    $('filaTodos').style.display = !S.simActivo && N.TransporteBLE.disponible() && !con ? '' : 'none';
   }
   function renderVivo() {
     const w = S.ultimoW, filas = [];
@@ -1201,19 +1273,29 @@ const Nucleo = (() => {
     S.enlace = null; S.tr = null; S.sim = null; S.ultimoW = null; S.enMarcha = false; S.pose = null; S.subiendo = false;
     renderBotones(); renderVivo(); renderSim(); dibujar();
   }
-  $('bConectar').addEventListener('click', async (e) => {
+  $('bConectar').addEventListener('click', (e) => {
     if (S.tr && S.tr.quiere) { soltarEnlace(); log('Desconectado a mano'); return; }
+    conectar(e.shiftKey);
+  });
+  // requestDevice tiene que salir directo del toque: nada asíncrono antes de E.conectar().
+  async function conectar(todos) {
+    if (S.tr && S.tr.quiere) soltarEnlace();
+    if (!S.simActivo && !N.TransporteBLE.disponible()) {
+      $('sinBT').classList.add('ver'); $('sinBT').scrollIntoView({ block: 'center' });
+      log('Este navegador no tiene Bluetooth para páginas: en iPhone abre el link en Bluefy; en Android, en Chrome.', 'error');
+      return;
+    }
     const E = crearEnlace();
-    log(S.simActivo ? 'Conectando al simulador…' : 'Buscando el HC-06… (con Shift en la computadora: todos los dispositivos)');
+    log(S.simActivo ? 'Conectando al simulador…' : todos ? 'Buscando todos los dispositivos Bluetooth…' : 'Buscando el HC-06…');
     renderBotones();
-    try { await E.conectar(e.shiftKey); }
+    try { await E.conectar(todos); }
     catch (err) {
       log(`No se pudo conectar: ${err.message}`, 'error');
-      if (!S.simActivo) log('Si no aparece: tractor prendido, Bluetooth (y ubicación, en Android) prendidos, y nadie más conectado al módulo (cierra la GUI de la laptop).');
+      if (!S.simActivo) log('Si no aparece: tractor prendido, Bluetooth del teléfono prendido (y ubicación, en Android), y nadie más conectado al módulo (cierra la GUI de la laptop). También puedes probar «Buscar todos».');
       soltarEnlace();
     }
     renderBotones();
-  });
+  }
   $('cSim').addEventListener('change', () => {
     if (S.tr) soltarEnlace();
     S.simActivo = $('cSim').checked;
@@ -1234,15 +1316,20 @@ const Nucleo = (() => {
     catch (err) { log(`No se pudo enviar la ruta: ${err.message}`, 'error'); }
     S.subiendo = false; $('progreso').classList.remove('ver'); renderResumen(); renderBotones(); renderVivo(); dibujar();
   });
-  $('bIniciar').addEventListener('click', async () => {
+  $('bIniciar').addEventListener('click', () => {
+    if (!S.enlace) return;
+    if (S.simActivo) return arrancar();
+    // con el tractor real: segundo toque para confirmar (área libre, parado en el origen, apuntando hacia adelante)
+    dosToques($('bIniciar'), '¿Área libre? Toca otra vez', arrancar);
+  });
+  async function arrancar() {
     const E = S.enlace; if (!E) return;
-    if (!S.simActivo && !confirm('¿Arrancar el tractor? Revisa que el área esté libre y que esté parado en el origen, apuntando hacia adelante.')) return;
     S.subiendo = true; renderBotones();
     S.wr.clear(); S.rastro = [{ x: 0, y: 0 }]; S.pose = { x: 0, y: 0, th: 0 };
     try { await E.iniciar(); }
     catch (err) { log(`No arrancó: ${err.message}`, 'error'); }
     S.subiendo = false; renderBotones(); renderVivo(); dibujar();
-  });
+  }
   $('bParar').addEventListener('click', async () => {
     if (!S.enlace) { log('PARAR: no hay conexión con el tractor', 'error'); return; }
     S.subiendo = false;
@@ -1268,7 +1355,7 @@ const Nucleo = (() => {
   document.querySelectorAll('section > h2').forEach((h) => h.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
     const s = h.parentElement; s.classList.toggle('cerrada');
-    const m = h.querySelector('.mas'); if (s.id === 'secRutas' && m) m.textContent = s.classList.contains('cerrada') ? 'abrir' : 'cerrar';
+    const m = h.querySelector('.mas'); if ((s.id === 'secRutas' || s.id === 'secRespaldo') && m) m.textContent = s.classList.contains('cerrada') ? 'abrir' : 'cerrar';
   }));
 
   /* ---------- Rutas guardadas, exportar e importar ---------- */
@@ -1294,21 +1381,52 @@ const Nucleo = (() => {
     $('notaGuardado').textContent = `Cargada «${n}».`;
   });
   $('bBorrarRuta').addEventListener('click', () => {
-    const n = $('sRutas').value, r = lsLeer(LS_RUTAS, {});
-    if (!r[n] || !confirm(`¿Borrar la ruta guardada «${n}»?`)) return;
-    delete r[n]; lsGuardar(LS_RUTAS, r); renderRutas();
+    const n = $('sRutas').value;
+    if (!lsLeer(LS_RUTAS, {})[n]) return;
+    dosToques($('bBorrarRuta'), '¿Borrar? Toca otra vez', () => {
+      const r = lsLeer(LS_RUTAS, {}); delete r[n]; lsGuardar(LS_RUTAS, r); renderRutas();
+      $('notaGuardado').textContent = `Borrada «${n}».`;
+    });
   });
   $('bExportar').addEventListener('click', () => {
     const nombre = $('tNombre').value.trim() || 'ruta';
     const datos = { formato: 'tractor-ruta', version: 1, nombre, unidades: 'mm, s',
       marco: 'x hacia adelante, y hacia la izquierda; origen = donde arranca el tractor',
       puntos: S.puntos, suma: N.suma(S.puntos) };
+    const texto = JSON.stringify(datos, null, 1), archivo = `${nombre.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]/g, '_')}.json`;
+    // En iPhone la descarga directa puede no existir: primero «Compartir» (Archivos, AirDrop, WhatsApp…).
+    try {
+      const f = typeof File !== 'undefined' ? new File([texto], archivo, { type: 'application/json' }) : null;
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: nombre }).catch((err) => { if (err.name !== 'AbortError') copiar(texto, 'JSON de la ruta'); });
+        return;
+      }
+    } catch (err) { /* sigue con la descarga */ }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
-    a.download = `${nombre.replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]/g, '_')}.json`;
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    a.download = archivo;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
+
+  /* ---------- Respaldo: comandos para pegar en otra app ---------- */
+  async function copiar(texto, que) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(texto); ok = true; } catch (err) { /* plan de respaldo abajo */ }
+    if (!ok) {
+      const t = $('respaldo'); t.value = texto; t.focus(); t.select();
+      try { t.setSelectionRange(0, texto.length); ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    }
+    log(ok ? `Copiado al portapapeles: ${que}` : `No se pudo copiar solo: ${que} está en el cuadro de «Respaldo»; cópialo a mano`, ok ? 'ok' : 'error');
+    return ok;
+  }
+  function renderRespaldo() {
+    const v = N.validar(S.puntos);
+    $('respaldo').value = v.errores.length ? `(la ruta tiene errores: ${v.errores[0]})` : N.comandos(S.puntos).join('\n');
+    $('bCopiar').disabled = !!v.errores.length;
+  }
+  $('bCopiar').addEventListener('click', () => { renderRespaldo(); if (!$('bCopiar').disabled) copiar($('respaldo').value, `${S.puntos.length + 2} comandos`); });
+  $('bTodos').addEventListener('click', () => conectar(true));
   $('bImportar').addEventListener('click', () => $('fImportar').click());
   $('fImportar').addEventListener('change', async () => {
     const f = $('fImportar').files[0]; if (!f) return;
@@ -1321,8 +1439,9 @@ const Nucleo = (() => {
     $('fImportar').value = '';
   });
   $('bNueva').addEventListener('click', () => {
-    if (S.puntos.length && !confirm('¿Empezar una ruta vacía? (se puede deshacer)')) return;
-    guardarUndo(); S.puntos = []; S.sel = -1; $('tNombre').value = ''; cambio(); centrar();
+    const vaciar = () => { guardarUndo(); S.puntos = []; S.sel = -1; $('tNombre').value = ''; cambio(); centrar(); };
+    if (!S.puntos.length) return vaciar();
+    dosToques($('bNueva'), '¿Vaciar? Toca otra vez (se puede deshacer)', vaciar);
   });
   $('bEjemplo').addEventListener('click', () => {
     // Recorrido de prueba: zigzag de ida y de regreso, 34 puntos y 3 paradas de 10 s (como pide el reto).
@@ -1338,7 +1457,7 @@ const Nucleo = (() => {
   if (params.get('sim') === '1') { $('cSim').checked = true; S.simActivo = true; $('simPanel').classList.add('ver'); }
   if (!N.TransporteBLE.disponible() && !S.simActivo)
     log('Este navegador no tiene Web Bluetooth: para el tractor usa Chrome en Android (o Bluefy en iPhone). El simulador sí funciona.', 'error');
-  renderRutas(); renderLista(); renderResumen(); renderBotones(); renderVivo();
+  renderRutas(); renderLista(); renderResumen(); renderBotones(); renderVivo(); renderRespaldo();
   requestAnimationFrame(centrar);
   setInterval(renderSim, 500);
   window.__app = { S, N, centrar, dibujar }; // para pruebas desde la consola
